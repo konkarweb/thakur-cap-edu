@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 
 const TableSettingsModal = ({
   show,
@@ -7,21 +7,19 @@ const TableSettingsModal = ({
   filters,
   setFilters,
   sortConfig,
-  setSortConfig
+  setSortConfig,
 }) => {
-
-  const [localFilters, setLocalFilters] =
-    useState(filters)
-
-  const [localSort, setLocalSort] =
-    useState(sortConfig)
+  const [localFilters, setLocalFilters] = useState(filters)
+  const [localSort, setLocalSort] = useState(sortConfig)
 
   useEffect(() => {
     setLocalFilters(filters)
     setLocalSort(sortConfig)
-  }, [filters, sortConfig])
+  }, [filters, sortConfig, show])
 
   if (!show) return null
+
+  const activeCount = Object.values(localFilters).filter(Boolean).length
 
   const applySettings = () => {
     setFilters(localFilters)
@@ -30,144 +28,87 @@ const TableSettingsModal = ({
   }
 
   const resetSettings = () => {
-
-    const emptyFilters = {}
-
-    columns.forEach(col => {
-      emptyFilters[col.key] = ''
-    })
-
-    setLocalFilters(emptyFilters)
-
-    setLocalSort({
-      key: '',
-      direction: 'asc'
-    })
+    setLocalFilters(Object.fromEntries(columns.map((column) => [column.key, ''])))
+    setLocalSort({ key: '', direction: 'asc' })
   }
 
   return (
-    <div
-      className="modal d-block"
-      style={{
-        background: 'rgba(0,0,0,0.4)'
-      }}
-    >
-      <div className="modal-dialog">
+    <div className="modal d-block modern-table-modal" role="dialog" aria-modal="true">
+      <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div className="modal-content">
-
           <div className="modal-header">
-            <h5>Table Settings</h5>
-
-            <button
-              className="btn-close"
-              onClick={onClose}
-            />
+            <div>
+              <h5 className="modal-title">Filter and sort</h5>
+              <p className="modal-subtitle">Narrow the table using one or more fields.</p>
+            </div>
+            <button type="button" className="btn-close" onClick={onClose} aria-label="Close" />
           </div>
 
           <div className="modal-body">
+            <div className="filter-section-heading">
+              <span>Field filters</span>
+              {activeCount > 0 && <span className="filter-count">{activeCount} active</span>}
+            </div>
 
-            <h6>Filters</h6>
+            <div className="table-filter-grid">
+              {columns.map((column) => (
+                <label className="table-filter-field" key={column.key}>
+                  <span>{column.label}</span>
+                  <input
+                    type="search"
+                    className="form-control"
+                    value={localFilters[column.key] || ''}
+                    placeholder={`Filter by ${column.label.toLowerCase()}`}
+                    onChange={(event) => setLocalFilters((current) => ({
+                      ...current,
+                      [column.key]: event.target.value,
+                    }))}
+                  />
+                </label>
+              ))}
+            </div>
 
-            {columns.map(col => (
-              <div
-                className="mb-2"
-                key={col.key}
-              >
-                <label>
-                  {col.label}
+            <div className="table-sort-panel">
+              <div className="filter-section-heading">Sort records</div>
+              <div className="row g-3">
+                <label className="col-md-7 table-filter-field">
+                  <span>Sort field</span>
+                  <select
+                    className="form-select"
+                    value={localSort.key}
+                    onChange={(event) => setLocalSort((current) => ({ ...current, key: event.target.value }))}
+                  >
+                    <option value="">Default order</option>
+                    {columns.map((column) => (
+                      <option key={column.key} value={column.key}>{column.label}</option>
+                    ))}
+                  </select>
                 </label>
 
-                <input
-                  type="text"
-                  className="form-control"
-                  value={
-                    localFilters[col.key] || ''
-                  }
-                  onChange={(e) =>
-                    setLocalFilters(prev => ({
-                      ...prev,
-                      [col.key]: e.target.value
-                    }))
-                  }
-                />
-              </div>
-            ))}
-
-            <hr />
-
-            <h6>Sorting</h6>
-
-            <div className="mb-2">
-              <label>Field</label>
-
-              <select
-                className="form-select"
-                value={localSort.key}
-                onChange={(e) =>
-                  setLocalSort(prev => ({
-                    ...prev,
-                    key: e.target.value
-                  }))
-                }
-              >
-                <option value="">
-                  Select Field
-                </option>
-
-                {columns.map(col => (
-                  <option
-                    key={col.key}
-                    value={col.key}
+                <label className="col-md-5 table-filter-field">
+                  <span>Direction</span>
+                  <select
+                    className="form-select"
+                    value={localSort.direction}
+                    onChange={(event) => setLocalSort((current) => ({ ...current, direction: event.target.value }))}
                   >
-                    {col.label}
-                  </option>
-                ))}
-              </select>
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                  </select>
+                </label>
+              </div>
             </div>
-
-            <div>
-              <label>Direction</label>
-
-              <select
-                className="form-select"
-                value={localSort.direction}
-                onChange={(e) =>
-                  setLocalSort(prev => ({
-                    ...prev,
-                    direction: e.target.value
-                  }))
-                }
-              >
-                <option value="asc">
-                  Ascending
-                </option>
-
-                <option value="desc">
-                  Descending
-                </option>
-              </select>
-            </div>
-
           </div>
 
           <div className="modal-footer">
-
-            <button
-              className="btn btn-secondary"
-              onClick={resetSettings}
-            >
-              Reset
+            <button type="button" className="btn btn-link text-secondary me-auto" onClick={resetSettings}>
+              Reset all
             </button>
-
-            <button
-              className="btn btn-primary"
-              onClick={applySettings}
-            >
-              Apply
+            <button type="button" className="btn btn-light" onClick={onClose}>Cancel</button>
+            <button type="button" className="btn btn-primary px-4" onClick={applySettings}>
+              Apply filters
             </button>
-
           </div>
-
         </div>
       </div>
     </div>

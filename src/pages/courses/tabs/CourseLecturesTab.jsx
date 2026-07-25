@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import TableToolbar from '../../../components/TableToolbar'
@@ -16,6 +16,31 @@ const CourseLecturesTab = ({ CourseID }) => {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
   const [selectedRows, setSelectedRows] = useState([])
+  const [searchValue, setSearchValue] = useState('')
+  const [selectedDate, setSelectedDate] = useState('')
+  const [sortDirection, setSortDirection] = useState('ASC')
+
+  const filteredData = useMemo(() => {
+    const query = searchValue.trim().toLowerCase()
+
+    return data
+      .filter((lecture) => {
+        if (selectedDate && lecture.lecture_date !== selectedDate) return false
+        if (!query) return true
+
+        return [
+          lecture.lecture_id,
+          lecture.lecture_title,
+          lecture.video_platform,
+          lecture.tag,
+        ].some((value) => String(value ?? '').toLowerCase().includes(query))
+      })
+      .sort((a, b) => {
+        const dateA = new Date(`${a.lecture_date || '1970-01-01'}T${a.lecture_time || '00:00:00'}`)
+        const dateB = new Date(`${b.lecture_date || '1970-01-01'}T${b.lecture_time || '00:00:00'}`)
+        return sortDirection === 'ASC' ? dateA - dateB : dateB - dateA
+      })
+  }, [data, searchValue, selectedDate, sortDirection])
 
   const columns = [
     {
@@ -95,8 +120,11 @@ const CourseLecturesTab = ({ CourseID }) => {
     <>
       <TableToolbar
         title="Lectures"
-        count={data.length}
+        count={filteredData.length}
         selectedCount={selectedRows.length}
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+        searchPlaceholder="Search lecture name, tag or platform..."
         actions={[
           {
             label: 'Add Lecture',
@@ -119,7 +147,7 @@ const CourseLecturesTab = ({ CourseID }) => {
             className: 'btn btn-success btn-sm',
             onClick: () =>
             exportToCsv(
-            data,
+            filteredData,
             columns,
             'Lectures'
              ),
@@ -127,9 +155,28 @@ const CourseLecturesTab = ({ CourseID }) => {
         ]}
       />
 
+      <div className="table-inline-filters">
+        <label>
+          <span>Lecture date</span>
+          <input type="date" className="form-control" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
+        </label>
+        <label>
+          <span>Sort by schedule</span>
+          <select className="form-select" value={sortDirection} onChange={(event) => setSortDirection(event.target.value)}>
+            <option value="ASC">Oldest first</option>
+            <option value="DESC">Newest first</option>
+          </select>
+        </label>
+        {(searchValue || selectedDate || sortDirection !== 'ASC') && (
+          <button type="button" className="btn btn-link btn-sm" onClick={() => { setSearchValue(''); setSelectedDate(''); setSortDirection('ASC') }}>
+            Clear filters
+          </button>
+        )}
+      </div>
+
       <DataTable
         columns={columns}
-        data={data}
+        data={filteredData}
         loading={loading}
         selectable={true}
         selectedRows={selectedRows}

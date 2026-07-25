@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { getCoursesWithNoOfRegistration, sync_lms_student } from '../../../api/students.api'
+import { deleteRegistration, sync_lms_student } from '../../../api/students.api'
 import { useNavigate } from 'react-router-dom'
 import TableToolbar from '../../../components/TableToolbar'
 import { getRegistrationsByCourse } from '../../../api/students.api'
@@ -14,21 +14,93 @@ const CourseRegistrationsTab = ({ CourseID }) => {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
   const [selectedRows, setSelectedRows] = useState([])
-  
-  const actions = [
-      {
-        label: 'Create / Sync LMS Student',
-        icon: '🎓',
-        className: 'btn btn-success btn-sm',
-        type: 'row',
-        api: sync_lms_student, // ⚠️ FIXED (not GET API)
-        confirm: true,
-        getParams: (row) => ({
-          RegID: row.RegID,
-        }),
-        onSuccess: () => getRegistrationsByCourse(CourseID),
-      },
-    ]
+  const [bulkProcessing, setBulkProcessing] = useState(false)
+
+  const fetchCourseRegistrations = async () => {
+    setLoading(true)
+    try {
+      const res = await getRegistrationsByCourse(CourseID)
+      const rows = res.data?.data
+        ? Array.isArray(res.data.data)
+          ? res.data.data
+          : [res.data.data]
+        : []
+
+      setData(rows)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const getApiError = (error) =>
+    error.response?.data?.error || error.message || 'Unknown error'
+
+  const handleBulkSync = async () => {
+    if (!selectedRows.length) return
+
+    const confirmed = window.confirm(
+      `Sync or repair ${selectedRows.length} selected registration(s)? Missing LMS links will be created.`
+    )
+    if (!confirmed) return
+
+    setBulkProcessing(true)
+    const failures = []
+
+    for (const row of selectedRows) {
+      try {
+        await sync_lms_student({ RegID: row.RegID })
+      } catch (error) {
+        failures.push(`#${row.RegID}: ${getApiError(error)}`)
+      }
+    }
+
+    try {
+      await fetchCourseRegistrations()
+    } catch (error) {
+      failures.push(`Table refresh: ${getApiError(error)}`)
+    }
+    setSelectedRows([])
+    setBulkProcessing(false)
+
+    const successCount = selectedRows.length - failures.length
+    window.alert(
+      failures.length
+        ? `${successCount} registration(s) synced. ${failures.length} failed:\n${failures.join('\n')}`
+        : `${successCount} registration(s) synced successfully.`
+    )
+  }
+
+  const handleBulkDelete = async () => {
+    if (!selectedRows.length) return
+
+    const confirmed = window.confirm(
+      `Permanently delete ${selectedRows.length} selected registration(s)? This cannot be undone.`
+    )
+    if (!confirmed) return
+
+    setBulkProcessing(true)
+    const deletedIds = []
+    const failures = []
+
+    for (const row of selectedRows) {
+      try {
+        await deleteRegistration({ RegID: row.RegID })
+        deletedIds.push(row.RegID)
+      } catch (error) {
+        failures.push(`#${row.RegID}: ${getApiError(error)}`)
+      }
+    }
+
+    setData((current) => current.filter((row) => !deletedIds.includes(row.RegID)))
+    setSelectedRows([])
+    setBulkProcessing(false)
+
+    window.alert(
+      failures.length
+        ? `${deletedIds.length} registration(s) deleted. ${failures.length} failed:\n${failures.join('\n')}`
+        : `${deletedIds.length} registration(s) deleted successfully.`
+    )
+  }
 
   const columns = [
     {
@@ -36,6 +108,33 @@ const CourseRegistrationsTab = ({ CourseID }) => {
       label: 'Registration ID',
       clickable: true,
       onClick: (row) => navigate(`/dashboard/courses/${CourseID}/registrations/${row.RegID}`),
+    },
+    {
+      key: 'StudentGenerated',
+      label: 'LMS Sync Status',
+      render: (_value, row) => {
+        const missingItems = Array.isArray(row.MissingSyncItems)
+          ? row.MissingSyncItems.join(', ')
+          : ''
+
+        if (row.SyncStatus === 'FULLY_SYNCED') {
+          return (
+            <span className="badge text-bg-success">
+              Fully synced{row.StudentID ? ` (#${row.StudentID})` : ''}
+            </span>
+          )
+        }
+
+        if (row.SyncStatus === 'PARTIALLY_SYNCED') {
+          return (
+            <span className="badge text-bg-warning" title={`Missing: ${missingItems}`}>
+              Partially synced{missingItems ? `: ${missingItems}` : ''}
+            </span>
+          )
+        }
+
+        return <span className="badge text-bg-secondary">Not synced</span>
+      },
     },
      { key: 'CourceID', label: 'Course ID' },
     { key: 'Fname', label: 'First Name' },
@@ -56,22 +155,6 @@ const CourseRegistrationsTab = ({ CourseID }) => {
   ]
 
   useEffect(() => {
-    const fetchCourseRegistrations = async () => {
-      setLoading(true)
-      try {
-        const res = await getRegistrationsByCourse(CourseID)
-        const rows = res.data?.data
-          ? Array.isArray(res.data.data)
-            ? res.data.data
-            : [res.data.data]
-          : []
-
-        setData(rows)
-      } finally {
-        setLoading(false)
-      }
-    }
-
     if (CourseID) {
       fetchCourseRegistrations()
     }
@@ -86,6 +169,9 @@ const CourseRegistrationsTab = ({ CourseID }) => {
 const [filters, setFilters] =
   useState({})
 
+const [searchTerm, setSearchTerm] =
+  useState('')
+
 const [sortConfig, setSortConfig] =
   useState({
     key: '',
@@ -95,6 +181,14 @@ const [sortConfig, setSortConfig] =
   const processedData = [...data]
 
   .filter(row => {
+
+    const matchesSearch = !searchTerm || columns.some((column) =>
+      String(row[column.key] ?? '')
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
+    )
+
+    if (!matchesSearch) return false
 
     return Object.entries(filters)
       .every(([key, value]) => {
@@ -141,7 +235,26 @@ const [sortConfig, setSortConfig] =
         title="Registrations"
         count={data.length}
         selectedCount={selectedRows.length} // 🔥 NEW
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search registrations..."
+        filterCount={Object.values(filters).filter(Boolean).length}
+        onFilterClick={() => setShowSettings(true)}
         actions={[
+          {
+            label: bulkProcessing ? 'Processing...' : 'Sync selected',
+            className: 'btn btn-success btn-sm',
+            disabled: selectedRows.length === 0 || bulkProcessing,
+            tooltip: 'Sync or repair selected LMS students',
+            onClick: handleBulkSync,
+          },
+          {
+            label: 'Delete selected',
+            className: 'btn btn-danger btn-sm',
+            disabled: selectedRows.length === 0 || bulkProcessing,
+            tooltip: 'Delete selected registrations',
+            onClick: handleBulkDelete,
+          },
           {
             label: '',
             icon: '➕',
@@ -167,19 +280,11 @@ const [sortConfig, setSortConfig] =
                           'Registrations'
                         ),
                     },
-                    {
-  label: '',
-  icon: '⚙️',
-  className: '',
-  onClick: () =>
-    setShowSettings(true),
-}
         ]}
       />
     <DataTable 
       columns={columns} 
       data={processedData}
-      actions={actions}
       selectedRows={selectedRows}
         setSelectedRows={setSelectedRows}
         selectable={true} // 🔥 ENABLE

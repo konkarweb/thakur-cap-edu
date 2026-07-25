@@ -1,366 +1,121 @@
-import React, { useMemo, useState } from "react";
-import { ProgressBar } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import React, { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
-const LiveClassSection = ({ lectures = [], loading }) => {
-  const navigate = useNavigate();
-
-  const [filters, setFilters] = useState({
-    courseName: "",
-    status: "ALL",
-    tag: "",
-    sort: "DESC",
-  });
-
-  const availableTags = useMemo(() => {
-    const tags = new Set();
-
-    lectures.forEach((lecture) => {
-      if (lecture.tag) {
-        lecture.tag.split(",").forEach((tag) => {
-          const cleanTag = tag.trim();
-
-          if (cleanTag) {
-            tags.add(cleanTag);
-          }
-        });
-      }
-    });
-
-    return Array.from(tags).sort();
-  }, [lectures]);
+const LiveClassSection = ({ lectures = [], loading = false }) => {
+  const navigate = useNavigate()
+  const [status, setStatus] = useState('ALL')
+  const [selectedDate, setSelectedDate] = useState('')
+  const [sortDirection, setSortDirection] = useState('ASC')
+  const [searchTerm, setSearchTerm] = useState('')
 
   const filteredLectures = useMemo(() => {
-    let result = [...lectures];
+    const now = new Date()
+    return lectures
+      .filter((lecture) => {
+        const lectureDate = lecture.date || lecture.lecture_date
+        const lectureTitle = lecture.title || lecture.lecture_title || ''
+        if (searchTerm.trim() && !lectureTitle.toLowerCase().includes(searchTerm.trim().toLowerCase())) return false
+        if (selectedDate && lectureDate !== selectedDate) return false
+        if (status === 'ALL') return true
+        const date = new Date(`${lecture.date || lecture.lecture_date}T${lecture.time || lecture.lecture_time}`)
+        return status === 'UPCOMING' ? date > now : date <= now
+      })
+      .sort((a, b) => {
+        const dateA = new Date(`${a.date || a.lecture_date}T${a.time || a.lecture_time}`)
+        const dateB = new Date(`${b.date || b.lecture_date}T${b.time || b.lecture_time}`)
+        return sortDirection === 'ASC' ? dateA - dateB : dateB - dateA
+      })
+  }, [lectures, status, selectedDate, sortDirection, searchTerm])
 
-    const now = new Date();
-
-    // Course Name Filter
-    if (filters.courseName) {
-      result = result.filter((lecture) =>
-        (
-          lecture.courseTitle ||
-          lecture.CourseTitle ||
-          ""
-        )
-          .toLowerCase()
-          .includes(filters.courseName.toLowerCase())
-      );
-    }
-
-    // Upcoming / Completed Filter
-    if (filters.status !== "ALL") {
-      result = result.filter((lecture) => {
-        const lectureDate =
-          lecture.date || lecture.lecture_date;
-
-        const lectureTime =
-          lecture.time || lecture.lecture_time;
-
-        const lectureDateTime = new Date(
-          `${lectureDate}T${lectureTime}`
-        );
-
-        if (filters.status === "UPCOMING") {
-          return lectureDateTime > now;
-        }
-
-        if (filters.status === "COMPLETED") {
-          return lectureDateTime <= now;
-        }
-
-        return true;
-      });
-    }
-
-    // Tag Filter
-    if (filters.tag) {
-      result = result.filter((lecture) =>
-        lecture.tag
-          ?.split(",")
-          .map((t) => t.trim())
-          .includes(filters.tag)
-      );
-    }
-
-    // Sort
-    result.sort((a, b) => {
-      const dateA = new Date(
-        `${a.date || a.lecture_date}T${
-          a.time || a.lecture_time
-        }`
-      );
-
-      const dateB = new Date(
-        `${b.date || b.lecture_date}T${
-          b.time || b.lecture_time
-        }`
-      );
-
-      return filters.sort === "ASC"
-        ? dateA - dateB
-        : dateB - dateA;
-    });
-
-    return result;
-  }, [lectures, filters]);
-
-  if (loading) {
-    return <p>Loading live lectures...</p>;
-  }
-
-  if (!lectures.length) {
-    return (
-      <div className="alert alert-info">
-        No Live Lectures Available
-      </div>
-    );
-  }
+  if (loading) return <div className="lms-empty-state"><span className="spinner-border" />Loading class schedule...</div>
 
   return (
-    <>
-      {/* Filters */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body">
-          <div className="row g-3">
-
-            <div className="col-md-4">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Search By Course Name"
-                value={filters.courseName}
-                onChange={(e) =>
-                  setFilters({
-                    ...filters,
-                    courseName: e.target.value,
-                  })
-                }
-              />
-            </div>
-
-            <div className="col-md-3">
-              <select
-                className="form-select"
-                value={filters.status}
-                onChange={(e) =>
-                  setFilters({
-                    ...filters,
-                    status: e.target.value,
-                  })
-                }
-              >
-                <option value="ALL">
-                  All Lectures
-                </option>
-                <option value="UPCOMING">
-                  Upcoming
-                </option>
-                <option value="COMPLETED">
-                  Completed
-                </option>
-              </select>
-            </div>
-
-            <div className="col-md-2">
-              <select
-                className="form-select"
-                value={filters.tag}
-                onChange={(e) =>
-                  setFilters({
-                    ...filters,
-                    tag: e.target.value,
-                  })
-                }
-              >
-                <option value="">
-                  All Tags
-                </option>
-
-                {availableTags.map((tag) => (
-                  <option
-                    key={tag}
-                    value={tag}
-                  >
-                    {tag}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-3">
-              <select
-                className="form-select"
-                value={filters.sort}
-                onChange={(e) =>
-                  setFilters({
-                    ...filters,
-                    sort: e.target.value,
-                  })
-                }
-              >
-                <option value="DESC">
-                  Newest First
-                </option>
-                <option value="ASC">
-                  Oldest First
-                </option>
-              </select>
-            </div>
-
+    <div>
+      <div className="lms-section-toolbar">
+        <div>
+          <span className="lms-eyebrow">Classroom</span>
+          <h2>Lectures and recordings</h2>
+        </div>
+        <div className="lms-lecture-filters">
+          <label className="lms-lecture-search">
+            <span>Search by name</span>
+            <input
+              type="search"
+              className="form-control"
+              value={searchTerm}
+              placeholder="Type lecture name..."
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+          </label>
+          <label>
+            <span>Date</span>
+            <input type="date" className="form-control" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
+          </label>
+          <label>
+            <span>Sort</span>
+            <select className="form-select" value={sortDirection} onChange={(event) => setSortDirection(event.target.value)}>
+              <option value="DESC">Newest first</option>
+              <option value="ASC">Oldest first</option>
+            </select>
+          </label>
+          <div className="lms-segmented-control">
+            {['ALL', 'UPCOMING', 'COMPLETED'].map((item) => (
+              <button type="button" key={item} className={status === item ? 'is-active' : ''} onClick={() => setStatus(item)}>
+                {item.charAt(0) + item.slice(1).toLowerCase()}
+              </button>
+            ))}
           </div>
+          {(searchTerm || selectedDate || status !== 'ALL') && (
+            <button type="button" className="btn btn-link btn-sm" onClick={() => { setSearchTerm(''); setSelectedDate(''); setStatus('ALL') }}>
+              Clear
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Lecture Cards */}
-      <div className="row">
-        {filteredLectures.map((lec) => {
-          console.log("Lecture:", lec);
-console.log("Tag:", lec.tag);
-          const lectureDate =
-            lec.date || lec.lecture_date;
+      {!filteredLectures.length ? (
+        <div className="lms-empty-state"><strong>No lectures found</strong><span>Try another schedule filter.</span></div>
+      ) : (
+        <div className="lms-lecture-grid">
+          {filteredLectures.map((lecture) => {
+            const lectureDate = lecture.date || lecture.lecture_date
+            const lectureTime = lecture.time || lecture.lecture_time
+            const isUpcoming = new Date(`${lectureDate}T${lectureTime}`) > new Date()
+            const progress = Number(lecture.progress || lecture.rec_watched_percent) || 0
+            const hasRecording = Boolean(lecture.videoId || lecture.video_id)
 
-          const lectureTime =
-            lec.time || lec.lecture_time;
-
-          const lectureDateTime = new Date(
-            `${lectureDate}T${lectureTime}`
-          );
-
-          const isUpcoming =
-            lectureDateTime > new Date();
-
-          return (
-            <div
-              key={
-                lec.lecture_id ||
-                lec.id
-              }
-              className="col-md-6 mb-4"
-            >
-              <div className="card shadow-sm border-0 h-100">
-                <div className="card-body">
-
-                  <div className="d-flex justify-content-between align-items-start mb-2">
-                    <h5 className="fw-bold mb-0">
-                      {lec.lecture_title ||
-                        lec.title}
-                    </h5>
-
-                    <span
-                      className={`badge ${
-                        isUpcoming
-                          ? "bg-warning text-dark"
-                          : "bg-success"
-                      }`}
-                    >
-                      {isUpcoming
-                        ? "Upcoming"
-                        : "Completed"}
+            return (
+              <article key={lecture.attendance_id || lecture.id} className="lms-lecture-card">
+                <div className={`lms-lecture-date ${isUpcoming ? 'is-upcoming' : ''}`}>
+                  <strong>{lectureDate ? new Date(`${lectureDate}T00:00:00`).getDate() : '--'}</strong>
+                  <span>{lectureDate ? new Date(`${lectureDate}T00:00:00`).toLocaleString('en', { month: 'short' }) : 'TBA'}</span>
+                </div>
+                <div className="lms-lecture-content">
+                  <div className="lms-lecture-topline">
+                    <span className={`lms-status-pill ${isUpcoming ? 'is-pending' : 'is-submitted'}`}>
+                      {isUpcoming ? 'Upcoming' : hasRecording ? 'Recording available' : 'Completed'}
                     </span>
+                    <span>{lectureTime || 'Time to be announced'}</span>
                   </div>
-
-                  <p className="text-muted small mb-2">
-                    {lec.CourseTitle ||
-                      lec.courseTitle}
-                  </p>
-
-                  <p className="mb-1">
-                    📅 {lectureDate}
-                  </p>
-
-                  <p className="mb-2">
-                    🕒 {lectureTime}
-                  </p>
-
-                  {/* Tags */}
-                  {lec.tag && (
-                    <div className="mb-3">
-                      {lec.tag
-                        .split(",")
-                        .map((tag) =>
-                          tag.trim()
-                        )
-                        .filter(Boolean)
-                        .map((tag) => (
-                          <span
-                            key={tag}
-                            className="badge bg-primary me-1 mb-1"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                    </div>
-                  )}
-
-                  {/* Attendance */}
-                  <span
-                    className={`badge ${
-                      lec.attendanceStatus ===
-                      "PRESENT"
-                        ? "bg-success"
-                        : lec.attendanceStatus ===
-                          "ABSENT"
-                        ? "bg-danger"
-                        : "bg-secondary"
-                    }`}
-                  >
-                    {lec.attendanceStatus ||
-                      lec.attendance_status ||
-                      "NOT MARKED"}
-                  </span>
-
-                  {/* Recording */}
-                  {(lec.videoId ||
-                    lec.video_id) && (
+                  <h3>{lecture.title || lecture.lecture_title}</h3>
+                  <p>{isUpcoming ? 'Join the scheduled class and learn with your instructor.' : 'Review this class and continue from where you stopped.'}</p>
+                  {hasRecording && (
                     <>
-                      <div className="mt-3">
-                        <ProgressBar
-                          now={
-                            lec.progress ||
-                            lec.rec_watched_percent ||
-                            0
-                          }
-                          label={`${
-                            lec.progress ||
-                            lec.rec_watched_percent ||
-                            0
-                          }%`}
-                        />
-                      </div>
-
-                      <button
-                        className="btn btn-primary btn-sm mt-3"
-                        onClick={() =>
-                          navigate(
-                            `/dashboard/lecture-recording/${lec.attendance_id}`,
-                            {
-                              state: {
-                                lecture: lec,
-                              },
-                            }
-                          )
-                        }
-                      >
-                        ▶ Watch Recording
+                      <div className="lms-progress-label"><span>Recording progress</span><strong>{Math.round(progress)}%</strong></div>
+                      <div className="lms-progress-track"><span style={{ width: `${progress}%` }} /></div>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/dashboard/lecture-recording/${lecture.attendance_id}`, { state: { lecture } })}>
+                        {progress > 0 ? 'Continue recording' : 'Watch recording'}
                       </button>
                     </>
                   )}
                 </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {!filteredLectures.length && (
-        <div className="alert alert-warning">
-          No lectures found matching selected
-          filters.
+              </article>
+            )
+          })}
         </div>
       )}
-    </>
-  );
-};
+    </div>
+  )
+}
 
-export default LiveClassSection;
+export default LiveClassSection

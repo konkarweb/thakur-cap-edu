@@ -3,7 +3,10 @@ import React from 'react'
 const TableActionHandler = async (action, row) => {
   try {
     if (action.confirm) {
-      const ok = window.confirm(`Are you sure to ${action.label}?`)
+      const message = typeof action.confirmMessage === 'function'
+        ? action.confirmMessage(row)
+        : action.confirmMessage || `Are you sure to ${action.label}?`
+      const ok = window.confirm(message)
       if (!ok) return
     }
 
@@ -16,11 +19,13 @@ const TableActionHandler = async (action, row) => {
     console.log('Action success:', res)
 
     if (action.onSuccess) {
-      action.onSuccess(res, row)
+      await action.onSuccess(res, row)
     }
 
   } catch (err) {
     console.error('Action failed', err)
+    const message = err.response?.data?.error || err.message || 'Action failed'
+    window.alert(message)
   }
 }
 

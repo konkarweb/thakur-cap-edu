@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'https://thakurcapital.com/edu/api',
+  baseURL: 'http://localhost/edu/api',
 })
 
 // Attach Basic Auth automatically

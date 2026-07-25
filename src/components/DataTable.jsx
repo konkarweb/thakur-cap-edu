@@ -11,10 +11,21 @@ const DataTable = ({
   setSelectedRows = () => {},
 }) => {
 
-  if (loading) return <div>Loading...</div>
+  if (loading) return (
+    <div className="data-table-state">
+      <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+      <span>Loading records...</span>
+    </div>
+  )
 
   if (!data.length) {
-    return <div className="text-muted">No data found</div>
+    return (
+      <div className="data-table-state data-table-empty">
+        <span className="data-table-empty-icon" aria-hidden="true">⌕</span>
+        <strong>No records found</strong>
+        <span>Try adjusting your search or filters.</span>
+      </div>
+    )
   }
 
   // ================= ROW SELECT =================
@@ -41,7 +52,7 @@ const DataTable = ({
 
   return (
     <div className="data-table-scroll">
-      <table className="table table-bordered table-hover data-table">
+      <table className="table table-hover data-table">
 
         {/* ================= HEADER ================= */}
 
@@ -55,6 +66,7 @@ const DataTable = ({
               >
                 <input
                   type="checkbox"
+                  className="form-check-input"
                   checked={
                     selectedRows.length === data.length &&
                     data.length > 0
@@ -93,12 +105,13 @@ const DataTable = ({
         <tbody>
 
           {data.map((row, rowIndex) => (
-            <tr key={rowIndex}>
+            <tr key={row.RegID ?? row.id ?? rowIndex} className={selectedRows.includes(row) ? 'is-selected' : ''}>
 
               {selectable && (
                 <td className="sticky-checkbox">
                   <input
                     type="checkbox"
+                    className="form-check-input"
                     checked={selectedRows.includes(row)}
                     onChange={() => toggleRow(row)}
                   />

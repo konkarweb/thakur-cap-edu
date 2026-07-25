@@ -249,6 +249,9 @@ export const updateRegistration = (RegID, payload) =>
 export const createRegistration = (payload) =>
   api.post('/admin/create_registration', payload)
 
+export const deleteRegistration = ({ RegID }) =>
+  api.post('/admin/delete_registration', { RegID })
+
 // 🔥 EBOOK APIs
 
 export const getEbooksByCourse = (CourseID) =>
@@ -304,9 +307,14 @@ export const getLecturesByCourse = (CourseID) =>
   export const getStudentDashboard = () =>
   api.get('/data/dashboard_student');
  
-  export const getStudentSummary = (student_id) =>
-  api.get('/data/StudentSummary', {
+export const getStudentSummary = (student_id) =>
+  api.get('/data/dashboard_student', {
     params: { student_id }
+  });
+
+export const getStudentProgressTrend = (student_id, course_id = '', date_from = '', date_to = '') =>
+  api.get('/data/get_student_progress_trend', {
+    params: { student_id, course_id, date_from, date_to }
   });
  
 
@@ -319,6 +327,17 @@ export const getLectureById = (lecture_id) =>
   api.get('/data/get_lecture', {
     params: { lecture_id },
   })
+
+export const importZoomAttendance = (lecture_id, lecture_duration_minutes, file) => {
+  const formData = new FormData()
+  formData.append('lecture_id', lecture_id)
+  formData.append('lecture_duration_minutes', lecture_duration_minutes)
+  formData.append('file', file)
+
+  return api.post('/admin/import_zoom_attendance', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
 
 
 export const importCsv = (

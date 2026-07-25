@@ -12,8 +12,8 @@ const Breadcrumbs = ({ items = [] }) => {
   if (!items.length) return null
 
   return (
-    <nav aria-label="breadcrumb">
-      <ol className="breadcrumb mb-2">
+    <nav className="app-breadcrumbs" aria-label="Breadcrumb">
+      <ol className="breadcrumb">
 
         {items.map((item, index) => {
           const isLast = index === items.length - 1
@@ -25,7 +25,7 @@ const Breadcrumbs = ({ items = [] }) => {
               aria-current={isLast ? 'page' : undefined}
             >
               {item.to && !isLast && !item.active ? (
-                <Link to={item.to}>{item.label}</Link>
+                <Link to={item.to}>{index === 0 && <span className="breadcrumb-home-mark" aria-hidden="true">⌂</span>}{item.label}</Link>
               ) : (
                 item.label
               )}

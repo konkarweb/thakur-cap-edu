@@ -33,6 +33,8 @@ import LectureDetailsPage from './pages/Lectures/LectureDetailsPage'
 import CourseTemplatesPage from './pages/CourseTemplate/CourseTemplatesPage'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
+import TradingLedgerPage from './pages/trackers/TradingLedgerPage'
+import TaskSchedulerPage from './pages/trackers/TaskSchedulerPage'
 
 function App() {
   return (
@@ -78,6 +80,8 @@ function App() {
       <Route path=":id/chapters/:chapter_id/topics/:topic_id" element={<RoleRoute roles={["ADMIN"]}><TopicDetailsPage /></RoleRoute>} />
     </Route>
     <Route path="course-templates" element={<RoleRoute roles={["ADMIN"]}><CourseTemplatesPage /></RoleRoute>} />
+    <Route path="trading-ledger" element={<RoleRoute roles={["ADMIN", "MONITOR", "STUDENT"]}><TradingLedgerPage /></RoleRoute>} />
+    <Route path="task-scheduler" element={<RoleRoute roles={["ADMIN", "MONITOR", "STUDENT"]}><TaskSchedulerPage /></RoleRoute>} />
     
     <Route path="profile" element={<ProfileView />} />
     <Route path="profile/edit" element={<ProfileEdit />} />

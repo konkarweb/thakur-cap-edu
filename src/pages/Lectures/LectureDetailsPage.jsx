@@ -6,6 +6,7 @@ import SnapHeader from '../../components/SnapHeader'
 import SnapHeaderCollapse from '../../components/SnapHeaderCollapse'
 import EntityTabs from '../../components/EntityTabs'
 import EntityDetailsForm from '../../components/EntityDetailsForm'
+import ZoomAttendanceImport from '../../components/lectures/ZoomAttendanceImport'
 
 import {
   getLectureById,
@@ -153,6 +154,11 @@ const LectureDetailsPage = () => {
               />
             ),
           },
+          ...(!isNew ? [{
+            key: 'attendance-import',
+            label: 'Zoom Attendance',
+            render: () => <ZoomAttendanceImport lectureId={lecture_id} lectureTitle={lecture.lecture_title} />,
+          }] : []),
         ]}
       />
     </>

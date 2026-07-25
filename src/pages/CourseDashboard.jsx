@@ -1,465 +1,66 @@
-import React, { useEffect, useState } from "react";
-import { ProgressBar } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
-import { getStudentDashboard } from "../api/students.api";
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { getStudentDashboard } from '../api/students.api'
+
+const sum = (courses, key) => courses.reduce((total, course) => total + Number(course[key] || 0), 0)
 
 export default function CourseDashboard() {
-  const navigate = useNavigate();
-
-  const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate()
+  const [courses, setCourses] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    getStudentDashboard().then((response) => setCourses(response?.data?.courses || [])).finally(() => setLoading(false))
+  }, [])
 
-  const loadDashboard = async () => {
-    try {
-      setLoading(true);
+  if (loading) return <div className="dashboard-loading"><span className="spinner-border" />Preparing your dashboard...</div>
+  if (!courses.length) return <div className="dashboard-empty"><strong>No enrolled courses yet</strong><span>Your learning dashboard will appear after enrollment.</span></div>
 
-      const response = await getStudentDashboard();
-
-      console.log("Dashboard Response", response.data);
-
-      setCourses(response?.data?.courses || []);
-    } catch (error) {
-      console.error("Dashboard Error", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const totalCourses = courses.length;
-
-  const totalLectures = courses.reduce(
-    (sum, c) => sum + (c.total_lectures || 0),
-    0
-  );
-
-  const completedLectures = courses.reduce(
-    (sum, c) => sum + (c.completed_lectures || 0),
-    0
-  );
-
-  const totalEbooks = courses.reduce(
-    (sum, c) => sum + (c.total_ebooks || 0),
-    0
-  );
-
-  const completedEbooks = courses.reduce(
-    (sum, c) => sum + (c.completed_ebooks || 0),
-    0
-  );
-
-  const totalAssignments = courses.reduce(
-  (sum, c) => sum + (c.total_assignments || 0),
-  0
-);
-
-const submittedAssignments = courses.reduce(
-  (sum, c) => sum + (c.submitted_assignments || 0),
-  0
-);
-
-  const avgProgress =
-    totalCourses > 0
-      ? Math.round(
-          courses.reduce(
-            (sum, c) => sum + (c.overall_progress || 0),
-            0
-          ) / totalCourses
-        )
-      : 0;
-
-  if (loading) {
-    return (
-      <div className="text-center p-5">
-        <h5>Loading Dashboard...</h5>
-      </div>
-    );
-  }
-
-  if (!courses.length) {
-    return (
-      <div className="alert alert-info">
-        No Enrolled Courses Found
-      </div>
-    );
-  }
+  const average = Math.round(sum(courses, 'overall_progress') / courses.length)
+  const ebookAverage = Math.round(sum(courses, 'ebook_progress_percent') / courses.length)
+  const metrics = [
+    ['Active courses', courses.length, 'C'],
+    ['Overall progress', `${average}%`, '%'],
+    ['Recordings watched', `${sum(courses, 'completed_lectures')}/${sum(courses, 'uploaded_recordings')}`, 'R'],
+    ['Lecture attendance', `${sum(courses, 'attended_lectures')}/${sum(courses, 'lectures_done')}`, 'L'],
+    ['Ebook progress', `${ebookAverage}%`, 'B'],
+  ]
 
   return (
-    <div className="container-fluid">
-
-      {/* Dashboard Summary */}
-
-      <div className="row mb-4">
-
-        <div className="col-md-3 mb-3">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <h6 className="text-muted">
-                Total Courses
-              </h6>
-              <h2>{totalCourses}</h2>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-3 mb-3">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <h6 className="text-muted">
-                Overall Progress
-              </h6>
-              <h2>{avgProgress}%</h2>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-2 mb-2">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <h6 className="text-muted">
-                Recordedings
-              </h6>
-              <h2>
-                {completedLectures}/{totalLectures}
-              </h2>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-2 mb-2">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <h6 className="text-muted">
-                Ebooks
-              </h6>
-              <h2>
-                {completedEbooks}/{totalEbooks}
-              </h2>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-2 mb-2">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <h6 className="text-muted">
-                Assignments
-              </h6>
-
-              <h2>
-                {submittedAssignments}
-                /
-                {totalAssignments}
-              </h2>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Course Cards */}
-
-      <div className="row">
-
-        {courses.map((course) => (
-
-          <div
-            key={course.course_id}
-            className="col-lg-12 mb-12"
-          >
-
-            <div className="card shadow-sm border-0 h-100">
-
-              <div className="card-body">
-
-                {/* Course Header */}
-
-                <div className="d-flex justify-content-between">
-
-                  <div>
-
-                    <h5 className="fw-bold">
-                      {course.course_title}
-                    </h5>
-
-                    <div className="text-muted">
-                      {course.course_subtitle}
-                    </div>
-
-                    <div className="mt-2">
-
-                      <span className="badge bg-primary me-2">
-                        {course.course_type}
-                      </span>
-
-                    </div>
-
-                    <div className="mt-2 text-muted">
-                      📅 {course.course_date}
-                    </div>
-
-                    <div className="text-muted">
-                      🌐 {course.language}
-                    </div>
-
-                  </div>
-
-                  <div className="text-end">
-
-                    <div className="text-muted small">
-                      Progress
-                    </div>
-
-                    <h3>
-                      {course.overall_progress}%
-                    </h3>
-
-                  </div>
-
-                </div>
-
-                {/* Progress Bar */}
-
-                <div className="mt-3">
-
-                  <ProgressBar
-                    now={course.overall_progress}
-                    label={`${course.overall_progress}%`}
-                  />
-
-                </div>
-
-                {/* Stats */}
-
-                <div className="row mt-4">
-
-  <div className="col-6 mb-3">
-    <div className="border rounded p-2 text-center">
-      <small className="text-muted">
-        Chapters
-      </small>
-      <h5>
-        {course.total_chapters}
-      </h5>
-    </div>
-  </div>
-
-  <div className="col-6 mb-3">
-    <div className="border rounded p-2 text-center">
-      <small className="text-muted">
-        Topics
-      </small>
-      <h5>
-        {course.total_topics}
-      </h5>
-    </div>
-  </div>
-
-  <div className="col-6 mb-3">
-    <div className="border rounded p-2 text-center">
-      <small className="text-muted">
-        Recordings
-      </small>
-
-      <h5>
-        {course.completed_lectures}
-        /
-        {course.total_lectures}
-      </h5>
-    </div>
-  </div>
-
-  <div className="col-6 mb-3">
-    <div className="border rounded p-2 text-center">
-      <small className="text-muted">
-        Ebooks
-      </small>
-
-      <h5>
-        {course.completed_ebooks}
-        /
-        {course.total_ebooks}
-      </h5>
-    </div>
-  </div>
-
-  <div className="col-12 mb-3">
-    <div className="border rounded p-2 text-center">
-
-      <small className="text-muted">
-        Assignments
-      </small>
-
-      <h5>
-        {course.submitted_assignments}
-        /
-        {course.total_assignments}
-      </h5>
-
-    </div>
-  </div>
-
-</div>
-
-                {/* Attendance */}
-
-                <div className="mb-4">
-
-                  <h6>
-                    Attendance
-                  </h6>
-
-                  <ProgressBar
-                    now={course.attendance_percent}
-                    label={`${course.attendance_percent}%`}
-                  />
-
-                </div>
-
-                {/* Continue Learning */}
-
-                <div className="mb-4">
-
-                  <h6>
-                    Continue Learning
-                  </h6>
-
-                  {course.continue_learning ? (
-                    <>
-                      <div>
-                        {
-                          course.continue_learning
-                            .lecture_title
-                        }
-                      </div>
-
-                      <ProgressBar
-                        className="mt-2"
-                        now={
-                          course.continue_learning
-                            .rec_watched_percent || 0
-                        }
-                        label={`${
-                          course.continue_learning
-                            .rec_watched_percent || 0
-                        }%`}
-                      />
-                    </>
-                  ) : (
-                    <div className="text-muted">
-                      No Lecture Started Yet
-                    </div>
-                  )}
-
-                </div>
-
-                <div className="mb-4">
-
-  <h6>
-    Assignments
-  </h6>
-
-  <div className="mb-2">
-
-    <span className="badge bg-success me-2">
-      Submitted:
-      {" "}
-      {course.submitted_assignments}
-    </span>
-
-    <span className="badge bg-warning text-dark">
-      Pending:
-      {" "}
-      {course.pending_assignments}
-    </span>
-
-  </div>
-
-  {course.next_assignment ? (
-    <div>
-
-      <div className="fw-semibold">
-        {course.next_assignment.title}
-      </div>
-
-      <small className="text-danger">
-        Due:
-        {" "}
-        {course.next_assignment.due_date}
-      </small>
-
-    </div>
-  ) : (
-    <div className="text-muted">
-      No Pending Assignments
-    </div>
-  )}
-
-</div>
-
-                {/* Upcoming Lecture */}
-
-                <div className="mb-4">
-
-                  <h6>
-                    Next Live Class
-                  </h6>
-
-                  {course.next_lecture ? (
-                    <>
-                      <div className="fw-semibold">
-                        {
-                          course.next_lecture
-                            .lecture_title
-                        }
-                      </div>
-
-                      <small className="text-muted">
-                        {
-                          course.next_lecture
-                            .lecture_date
-                        }
-                        {" "}
-                        {
-                          course.next_lecture
-                            .lecture_time
-                        }
-                      </small>
-                    </>
-                  ) : (
-                    <div className="text-muted">
-                      No Upcoming Lectures
-                    </div>
-                  )}
-
-                </div>
-
-                {/* Open Course */}
-
-                <button
-                  className="btn btn-primary"
-                  onClick={() =>
-                    navigate(
-                      `/dashboard/courseware/${course.enrollment_id}`
-                    )
-                  }
-                >
-                  Open Course
-                </button>
-
+    <div className="role-dashboard student-dashboard">
+      <section className="dashboard-welcome student-welcome">
+        <div><span className="dashboard-kicker">Your learning journey</span><h2>Welcome back</h2><p>Continue your courses, complete assignments, and stay ready for upcoming classes.</p></div>
+        <button className="btn btn-light" onClick={() => navigate('/dashboard/courseswares')}>Open my learning</button>
+      </section>
+
+      <section className="dashboard-metric-grid student-metrics">
+        {metrics.map(([label, value, mark]) => <article className="dashboard-metric-card" key={label}><span className="dashboard-metric-mark">{mark}</span><div><span>{label}</span><strong>{value}</strong></div></article>)}
+      </section>
+
+      <div className="dashboard-section-heading"><div><span className="dashboard-kicker">Continue learning</span><h3>My courses</h3></div><span>{courses.length} enrolled</span></div>
+      <section className="student-course-grid">
+        {courses.map((course) => {
+          const progress = Math.min(100, Math.max(0, Number(course.overall_progress) || 0))
+          return (
+            <article className="student-course-card" key={course.enrollment_id || course.course_id}>
+              <div className="student-course-accent" />
+              <div className="student-course-head"><div><span className="dashboard-kicker">{course.course_type || 'Course'}</span><h3>{course.course_title}</h3><p>{course.course_subtitle}</p></div><strong className="student-progress-number">{progress}%</strong></div>
+              <div className="lms-progress-track"><span style={{ width: `${progress}%` }} /></div>
+              <div className="student-performance-grid">
+                <div><span>Planned lectures</span><strong>{course.total_lectures}</strong><small>Total course schedule</small></div>
+                <div><span>Recordings watched</span><strong>{course.completed_lectures}/{course.uploaded_recordings}</strong><small>{course.started_recordings} started · {course.recording_progress_percent}% progress</small></div>
+                <div><span>Lecture attendance</span><strong>{course.attended_lectures}/{course.lectures_done}</strong><small>{course.attendance_percent}% attended till today</small></div>
+                <div><span>Ebook learning</span><strong>{course.completed_ebooks}/{course.total_ebooks}</strong><small>{course.ongoing_ebooks} ongoing · {course.ebook_progress_percent}% progress</small></div>
+                <div><span>Assignments</span><strong>{course.submitted_assignments}/{course.total_assignments}</strong><small>{course.pending_assignments} pending</small></div>
               </div>
-
-            </div>
-
-          </div>
-
-        ))}
-
-      </div>
-
+              <div className="student-course-next">
+                <div><span>Next up</span><strong>{course.next_assignment?.title || course.next_lecture?.lecture_title || course.continue_learning?.lecture_title || 'Explore course materials'}</strong></div>
+                <button className="btn btn-primary" onClick={() => navigate(`/dashboard/courseswares?enrollment=${course.enrollment_id}`)}>Continue</button>
+              </div>
+            </article>
+          )
+        })}
+      </section>
     </div>
-  );
+  )
 }

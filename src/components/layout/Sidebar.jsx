@@ -1,87 +1,54 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 const Sidebar = ({ collapsed, mobileOpen, closeMobile }) => {
-  const isMobile = window.innerWidth < 768
-  const sidebarWidth = collapsed ? 60 : 220
   const navigate = useNavigate()
+  const location = useLocation()
   const user = JSON.parse(localStorage.getItem('auth'))
   const role = user?.role
 
   const menuItems = [
-    {
-      label: 'Dashboard',
-      icon: '📊',
-      path: '/dashboard',
-      roles: ['ADMIN', 'MONITOR', 'STUDENT'],
-    },
-    {
-      label: 'Courseware',
-      icon: '📚',
-      path: '/dashboard/courseswares',
-      roles: ['STUDENT'],
-    },
-    {
-      label: 'Courses',
-      icon: '📚',
-      path: '/dashboard/courses',
-      roles: ['ADMIN', 'MONITOR'],
-    },
-    {
-      label: 'Course Templates',
-      icon: '📚',
-      path: '/dashboard/course-templates',
-      roles: ['ADMIN'],
-    },
-    {
-      label: 'Students',
-      icon: '👥',
-      path: '/dashboard/students',
-      roles: ['ADMIN', 'MONITOR'],
-    },
-    {
-      label: 'Monitors',
-      icon: '👤',
-      path: '/dashboard/monitors',
-      roles: ['ADMIN'],
-    },
+    { label: 'Dashboard', mark: 'D', path: '/dashboard', roles: ['ADMIN', 'MONITOR', 'STUDENT'], exact: true },
+    { label: 'My learning', mark: 'L', path: '/dashboard/courseswares', roles: ['STUDENT'] },
+    { label: 'Trading ledger', mark: '₹', path: '/dashboard/trading-ledger', roles: ['ADMIN', 'MONITOR', 'STUDENT'] },
+    { label: 'Task scheduler', mark: '✓', path: '/dashboard/task-scheduler', roles: ['ADMIN', 'MONITOR', 'STUDENT'] },
+    { label: 'Courses', mark: 'C', path: '/dashboard/courses', roles: ['ADMIN', 'MONITOR'] },
+    { label: 'Templates', mark: 'T', path: '/dashboard/course-templates', roles: ['ADMIN'] },
+    { label: 'Students', mark: 'S', path: '/dashboard/students', roles: ['ADMIN', 'MONITOR'] },
+    { label: 'Monitors', mark: 'M', path: '/dashboard/monitors', roles: ['ADMIN'] },
   ]
 
   return (
-    <div
-      className="bg-dark text-white d-flex flex-column"
-      style={{
-        width: sidebarWidth,
-        height: '100vh',
-        transition: 'all 0.3s ease',
-        position: isMobile ? 'fixed' : 'static',
-        zIndex: isMobile ? 999 : 'auto',
-        transform: isMobile && !mobileOpen ? 'translateX(-100%)' : 'translateX(0)',
-      }}
-    >
-      <div className="py-3 text-center fw-bold border-bottom">
-        {collapsed ? 'TC' : 'Thakur Capital'}
-      </div>
+    <aside className={`app-sidebar ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
+      <button type="button" className="app-brand" onClick={() => navigate('/dashboard')} aria-label="Dashboard">
+        <span className="app-brand-mark">TC</span>
+        {!collapsed && <span className="app-brand-copy"><strong>Thakur Capital</strong><small>Learning platform</small></span>}
+      </button>
 
-      <ul className="nav flex-column mt-3">
-        {menuItems
-          .filter((item) => item.roles.includes(role))
-          .map((item, index) => (
-            <li
-              key={index}
-              className="nav-item px-3 py-2 d-flex align-items-center gap-2"
-              style={{ cursor: 'pointer' }}
-              onClick={() => {
-                navigate(item.path)
-                if (isMobile) closeMobile()
-              }}
+      {!collapsed && <div className="sidebar-section-label">Workspace</div>}
+      <nav className="sidebar-navigation">
+        {menuItems.filter((item) => item.roles.includes(role)).map((item) => {
+          const active = item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path)
+          return (
+            <button
+              type="button"
+              key={item.path}
+              className={`sidebar-nav-item ${active ? 'is-active' : ''}`}
+              title={collapsed ? item.label : undefined}
+              onClick={() => { navigate(item.path); closeMobile() }}
             >
-              <span>{item.icon}</span>
+              <span className="sidebar-nav-mark">{item.mark}</span>
               {!collapsed && <span>{item.label}</span>}
-            </li>
-          ))}
-      </ul>
-    </div>
+            </button>
+          )
+        })}
+      </nav>
+
+      <div className="sidebar-footer">
+        <span className="sidebar-role-dot" />
+        {!collapsed && <div><strong>{role === 'STUDENT' ? 'Student portal' : `${role || 'User'} workspace`}</strong><small>Secure session</small></div>}
+      </div>
+    </aside>
   )
 }
 

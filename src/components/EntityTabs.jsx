@@ -4,21 +4,26 @@ const EntityTabs = ({ tabs }) => {
   const [active, setActive] = useState(tabs[0]?.key)
 
   return (
-    <>
-      <ul className="nav nav-tabs mt-3">
+    <div className="entity-tabs">
+      <div className="entity-tabs-scroll">
+      <ul className="nav entity-tabs-nav" role="tablist">
         {tabs.map(tab => (
-          <li className="nav-item" key={tab.key}>
+          <li className="nav-item" key={tab.key} role="presentation">
             <button
               className={`nav-link ${active === tab.key ? 'active' : ''}`}
               onClick={() => setActive(tab.key)}
+              type="button"
+              role="tab"
+              aria-selected={active === tab.key}
             >
               {tab.label}
             </button>
           </li>
         ))}
       </ul>
+      </div>
 
-      <div className="tab-content border border-top-0 p-3 bg-white">
+      <div className="tab-content entity-tab-content">
         {tabs.map(
           tab =>
             tab.key === active && (
@@ -26,7 +31,7 @@ const EntityTabs = ({ tabs }) => {
             )
         )}
       </div>
-    </>
+    </div>
   )
 }
 
