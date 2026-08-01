@@ -1,12 +1,27 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import YouTube from 'react-youtube'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import { getEbookPlayerData, updateEbookProgress } from '../../api/courseware.api'
 
+const youtubeVideoId = (value = '') => {
+  const input = String(value).trim()
+  if (!input) return ''
+  if (!input.includes('/')) return input.split(/[?&]/)[0]
+  try {
+    const url = new URL(input.startsWith('http') ? input : `https://${input}`)
+    if (url.hostname.includes('youtu.be')) return url.pathname.split('/').filter(Boolean)[0] || ''
+    if (url.searchParams.get('v')) return url.searchParams.get('v')
+    const parts = url.pathname.split('/').filter(Boolean)
+    const marker = parts.findIndex((part) => ['embed', 'shorts', 'live'].includes(part))
+    return marker >= 0 ? parts[marker + 1] || '' : parts.at(-1) || ''
+  } catch { return input }
+}
+
 const EbookPlayer = () => {
 
   const { ProgressId } = useParams()
+  const location = useLocation()
   const auth = JSON.parse(localStorage.getItem('auth'))
   const studentId = auth?.user_id
 
@@ -92,7 +107,11 @@ const EbookPlayer = () => {
   if (!ebook) return <div className="text-center p-5">Loading...</div>
 
 
-  console.log('Ebook Player Data →', ebook) 
+  const requestedBook = location.state?.book
+  const preferredLanguage = requestedBook?.selectedLanguage || (localStorage.getItem('ebook_language_preference') === 'en' ? 'English' : 'Hindi')
+  const englishVideoId = ebook.data.video_id_english
+  const selectedVideoId = youtubeVideoId(requestedBook?.selectedVideoId || (preferredLanguage === 'English' && englishVideoId ? englishVideoId : ebook.data.video_id))
+  const playingLanguage = preferredLanguage === 'English' && englishVideoId ? 'English' : 'Hindi'
   
   return (
      <div className="container-fluid p-4">
@@ -105,6 +124,7 @@ const EbookPlayer = () => {
       />
 
       <h4 className="fw-bold mb-3">{ebook.data.book_name}</h4>
+      <p className="text-muted small mb-3">Playing in {playingLanguage}. Progress is shared across all language versions of this ebook.</p>
 
       <div className="card shadow border-0">
         <div className="card-body">
@@ -112,7 +132,7 @@ const EbookPlayer = () => {
           <div className="ratio ratio-16x9">
 
             <YouTube
-              videoId={ebook.data.video_id}
+              videoId={selectedVideoId}
               onReady={onReady}
               onStateChange={onStateChange}
               opts={{

@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import TableToolbar from '../../../components/TableToolbar'
 import DataTable from '../../../components/DataTable'
 
-import { getTopicsByChapter } from '../../../api/students.api'
+import { bulkDeleteContent, getTopicsByChapter } from '../../../api/students.api'
 import ImportCsvModal  from '../../../components/ImportCsvModal'
 import { exportToCsv } from '../../../utils/exportToCsv'
 import { importCsv } from '../../../api/students.api'
+import TableSettingsModal from '../../../components/TableSettingsModal'
+import { processTableData } from '../../../utils/tableProcessing'
 
 const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
   const navigate = useNavigate()
@@ -14,6 +16,18 @@ const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
   const [loading, setLoading] = useState(false)
  // ✅ NEW: selection state
     const [selectedRows, setSelectedRows] = useState([])
+    const [deleting, setDeleting] = useState(false)
+    const [searchTerm, setSearchTerm] = useState('')
+    const [showSettings, setShowSettings] = useState(false)
+    const [filters, setFilters] = useState({})
+    const [sortConfig, setSortConfig] = useState([])
+    const deleteSelected = async () => {
+      if (!selectedRows.length || !window.confirm(`Delete ${selectedRows.length} selected topic(s)?`)) return
+      setDeleting(true)
+      try { await bulkDeleteContent('topics', selectedRows.map((row) => row.topic_id)); const selected = new Set(selectedRows.map((row) => Number(row.topic_id))); setData((rows) => rows.filter((row) => !selected.has(Number(row.topic_id)))); setSelectedRows([]) }
+      catch (error) { window.alert(error.response?.data?.error || 'Unable to delete selected topics.') }
+      finally { setDeleting(false) }
+    }
 
   const columns = [
     { key: 'topic_id', label: 'Topic ID',
@@ -26,6 +40,8 @@ const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
     {
       key: 'is_active',
       label: 'Active',
+      filterType: 'select',
+      options: [{ label: 'Yes', value: '1' }, { label: 'No', value: '0' }],
       render: (val) => (val == 1 ? 'Yes' : 'No'),
     }
   ]
@@ -48,16 +64,23 @@ const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
   }, [chapter_id])
 
 
-   const [showImport, setShowImport] =
+  const [showImport, setShowImport] =
       useState(false)
+  const processedData = processTableData(data, columns, { search: searchTerm, filters, sortConfig })
 
   return (
     <>
     <TableToolbar
-        title="Chapters"
-        count={data.length}
+        title="Topics"
+        count={processedData.length}
         selectedCount={selectedRows.length} // 🔥 NEW
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search topics..."
+        filterCount={Object.values(filters).filter(Boolean).length}
+        onFilterClick={() => setShowSettings(true)}
         actions={[
+          { label: deleting ? 'Deleting...' : 'Delete selected', className: 'btn btn-danger btn-sm', disabled: !selectedRows.length || deleting, onClick: deleteSelected },
           {
             label: 'Add Topic',
             icon: '➕',
@@ -78,7 +101,7 @@ const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
                       className: 'btn btn-success btn-sm',
                       onClick: () =>
                       exportToCsv(
-                      data,
+                      processedData,
                       columns,
                       'Topics'
                        ),
@@ -87,7 +110,7 @@ const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
       />
   <DataTable 
     columns={columns} 
-    data={data} 
+    data={processedData} 
     loading={loading} 
     selectable={true}
     selectedRows={selectedRows}
@@ -110,6 +133,7 @@ const CourseTopicsTab = ({ chapter_id,  CourseID  }) => {
           fetchCourses(filters)
         }
       />
+  <TableSettingsModal show={showSettings} onClose={() => setShowSettings(false)} columns={columns} filters={filters} setFilters={setFilters} sortConfig={sortConfig} setSortConfig={setSortConfig} />
   </>
   )
 }

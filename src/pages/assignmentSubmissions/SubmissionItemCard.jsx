@@ -1,24 +1,19 @@
 import React from 'react'
 import { formatToIST } from '../../utils/Intl.DateTimeFormat'
+import './submission-chat.css'
+import { SITE_URL } from '../../config/urls'
 
 const SubmissionItemCard = ({ item, currentUserId }) => {
-  const baseUrl = 'https://thakurcapital.com'
-  const isMine = item.user_id === currentUserId
+  const baseUrl = SITE_URL
+  const isMine = Number(item.user_id) === Number(currentUserId)
   
 
   return (
-    <div
-      className={`d-flex mb-3 ${
-        isMine ? 'justify-content-end' : 'justify-content-start'
-      }`}
-    >
+    <div className={`submission-chat-row ${isMine ? 'is-mine' : 'is-other'}`}>
       <div
-        className={`card shadow-sm ${
-          isMine ? 'border-primary bg-light' : ''
-        }`}
-        style={{ maxWidth: '70%' }}
+        className={`submission-chat-bubble ${isMine ? 'is-mine' : 'is-other'}`}
       >
-        <div className="card-body py-2 px-3">
+        <div className="submission-chat-body">
 
           {/* User Name */}
           

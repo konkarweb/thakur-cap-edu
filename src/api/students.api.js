@@ -74,6 +74,21 @@ export const createMonitor = (payload) => {
   return api.post('/admin/create_monitor', payload)
 }
 
+export const getStudentsByMonitor = (monitor_id) =>
+  api.get('/data/get_students_by_monitor', { params: { monitor_id } })
+
+export const getMonitorAssignmentOptions = () =>
+  api.get('/data/get_monitor_assignment_options')
+
+export const assignStudentMonitor = (enrollment_id, monitor_id, confirmed = false) =>
+  api.post('/admin/assign_student_monitor', { enrollment_id, monitor_id, confirmed })
+
+export const getMonitorDashboard = (params = {}) =>
+  api.get('/data/dashboard_monitor', { params })
+
+export const getMonitorPerformanceSummary = (monitor_id) =>
+  api.get('/data/get_monitor_performance_summary', { params: { monitor_id } })
+
 
 export const createTopic = (payload) => {
   return api.post('/admin/create_topic', payload)
@@ -209,6 +224,9 @@ api.get('/data/get_assgn_submsn_by_id', {
 params: { submission_id },
 })
 
+export const reviewAssignmentSubmission = (submission_id, status, comment) =>
+  api.post('/admin/review_assignment_submission', { submission_id, status, comment })
+
 export const getStudentAttendance = (enrollment_id) =>
 api.get('/data/get_lec_attends_by_student_by_course', {
 params: { enrollment_id },
@@ -251,6 +269,15 @@ export const createRegistration = (payload) =>
 
 export const deleteRegistration = ({ RegID }) =>
   api.post('/admin/delete_registration', { RegID })
+
+export const updateEnrollmentStatus = (enrollment_ids, is_active) =>
+  api.post('/admin/update_enrollment_status', { enrollment_ids, is_active })
+
+export const updateStudentStatus = (student_ids, is_active) =>
+  api.post('/admin/update_student_status', { student_ids, is_active })
+
+export const bulkDeleteContent = (entity, ids) =>
+  api.post('/admin/bulk_delete_content', { entity, ids })
 
 // 🔥 EBOOK APIs
 
@@ -307,15 +334,21 @@ export const getLecturesByCourse = (CourseID) =>
   export const getStudentDashboard = () =>
   api.get('/data/dashboard_student');
  
-export const getStudentSummary = (student_id) =>
+export const getStudentSummary = (student_id, enrollment_id = '') =>
   api.get('/data/dashboard_student', {
-    params: { student_id }
+    params: { student_id, enrollment_id }
   });
 
 export const getStudentProgressTrend = (student_id, course_id = '', date_from = '', date_to = '') =>
   api.get('/data/get_student_progress_trend', {
     params: { student_id, course_id, date_from, date_to }
   });
+
+export const getCoursePerformanceSummary = (course_id) =>
+  api.get('/data/get_course_performance_summary', { params: { course_id } })
+
+export const emailCourseProgress = (course_id, student_ids) =>
+  api.post('/admin/email_course_progress', { course_id, student_ids })
  
 
   export const getAdminDashboard = (params) =>

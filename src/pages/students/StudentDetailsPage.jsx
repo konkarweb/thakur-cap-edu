@@ -7,7 +7,7 @@ import Breadcrumbs from '../../components/Breadcrumbs'
 import SnapHeaderCollapse from '../../components/SnapHeaderCollapse'
 import StudentCoursesTab from '../../pages/students/tabs/StudentCoursesTab'
 import StudentSummary from '../../pages/students/tabs/StudentSummary'
-import { getStudentById, updateStudent } from '../../api/students.api'
+import { getStudentById, updateStudent, updateStudentStatus } from '../../api/students.api'
 
 const StudentDetailsPage = () => {
   const { id } = useParams()
@@ -18,6 +18,14 @@ const StudentDetailsPage = () => {
   }, [id])
 
   if (!student) return null
+
+  const changePortalAccess = async () => {
+    const nextStatus = Number(student.is_active) === 1 ? 0 : 1
+    const action = nextStatus ? 'restore portal access for' : 'block portal access for'
+    if (!window.confirm(`${action[0].toUpperCase() + action.slice(1)} ${student.full_name}?`)) return
+    await updateStudentStatus([student.user_id], nextStatus)
+    setStudent((current) => ({ ...current, is_active: nextStatus }))
+  }
 
   return (
     <>
@@ -37,7 +45,8 @@ const StudentDetailsPage = () => {
           { label: 'Status', value: student.is_active ? 'Active' : 'Inactive' },
         ]}
       />
-        </SnapHeaderCollapse>
+      </SnapHeaderCollapse>
+      <div className="d-flex justify-content-end mb-3"><button type="button" className={`btn btn-sm ${Number(student.is_active) === 1 ? 'btn-danger' : 'btn-success'}`} onClick={changePortalAccess}>{Number(student.is_active) === 1 ? 'Block portal access' : 'Restore portal access'}</button></div>
 
       <EntityTabs
         tabs={[

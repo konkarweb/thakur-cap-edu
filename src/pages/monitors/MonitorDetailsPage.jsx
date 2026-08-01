@@ -4,8 +4,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { createMonitor, getMonitorById, updateMonitor } from '../../api/students.api'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import EntityDetailsForm from '../../components/EntityDetailsForm'
+import EntityTabs from '../../components/EntityTabs'
 import SnapHeader from '../../components/SnapHeader'
 import SnapHeaderCollapse from '../../components/SnapHeaderCollapse'
+import MonitorStudentsManager from '../../components/monitors/MonitorStudentsManager'
+import MonitorPerformanceSummary from '../../components/monitors/MonitorPerformanceSummary'
 
 const emptyMonitor = {
   full_name: '',
@@ -109,11 +112,30 @@ const MonitorDetailsPage = () => {
         </SnapHeaderCollapse>
       )}
 
-      <EntityDetailsForm
-        data={monitor}
-        fields={monitorFields}
-        mode={isNew ? 'edit' : 'view'}
-        onSave={handleSave}
+      <EntityTabs
+        tabs={[
+          {
+            key: 'details',
+            label: 'Details',
+            render: () => (
+              <EntityDetailsForm
+                data={monitor}
+                fields={monitorFields}
+                mode={isNew ? 'edit' : 'view'}
+                onSave={handleSave}
+              />
+            ),
+          },
+          ...(!isNew ? [{
+            key: 'summary',
+            label: 'Performance Summary',
+            render: () => <MonitorPerformanceSummary monitorId={id} />,
+          }, {
+            key: 'students',
+            label: `Students (${monitor.total_students || 0})`,
+            render: () => <MonitorStudentsManager monitorId={id} monitorName={monitor.full_name} />,
+          }] : []),
+        ]}
       />
     </>
   )

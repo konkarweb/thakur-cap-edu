@@ -8,3 +8,4 @@ export const getTaskScheduler = (params = {}) => api.get('/user/task_scheduler',
 export const saveSchedulerTask = (payload) => api.post('/user/task_scheduler', { action: 'save_task', ...payload })
 export const markSchedulerTask = (payload) => api.post('/user/task_scheduler', { action: 'mark', ...payload })
 export const deleteSchedulerTask = (task_id, student_id) => api.post('/user/task_scheduler', { action: 'delete_task', task_id, student_id })
+export const reorderSchedulerTasks = (task_ids) => api.post('/user/task_scheduler', { action: 'reorder_tasks', task_ids })

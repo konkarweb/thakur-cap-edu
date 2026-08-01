@@ -11,12 +11,14 @@ import ImportCsvModal  from '../../components/ImportCsvModal'
 import { exportToCsv } from '../../utils/exportToCsv'
 import { importCsv } from '../../api/students.api'
 import TableSettingsModal from '../../components/TableSettingsModal'
+import { processTableData } from '../../utils/tableProcessing'
 
 // 👉 CREATE PROPER ACTION API (IMPORTANT)
 
 
 const CoursesPage = () => {
   const navigate = useNavigate()
+  const isMonitor = JSON.parse(localStorage.getItem('auth') || '{}')?.role === 'MONITOR'
 
   // API Search Filters (DynamicFilter)
 const [searchFilters, setSearchFilters] = useState({})
@@ -25,10 +27,8 @@ const [searchFilters, setSearchFilters] = useState({})
 const [tableFilters, setTableFilters] = useState({})
 
 const [sortConfig, setSortConfig] =
-  useState({
-    key: '',
-    direction: 'asc'
-  })
+  useState([])
+const [freeSearch, setFreeSearch] = useState('')
 
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(false)
@@ -56,7 +56,7 @@ const [sortConfig, setSortConfig] =
   ]
 
   // ✅ ROW LEVEL ACTIONS (GRID)
-  const actions = [
+  const actions = isMonitor ? [] : [
     {
       label: 'Generate / Sync LMS Course',
       icon: '🎓',
@@ -82,7 +82,7 @@ const [sortConfig, setSortConfig] =
     { key: 'CourseType', label: 'Course Type' },
     { key: 'CourseDate', label: 'Course Date' },
     { key: 'CourseLocation', label: 'Course Location' },
-    { key: 'Fees', label: 'Fees' },
+    ...(!isMonitor ? [{ key: 'Fees', label: 'Fees' }] : []),
   ]
 
   const fetchCourses = async (appliedFilters = {}) => {
@@ -117,55 +117,7 @@ const [sortConfig, setSortConfig] =
 
 
 
-  const processedData = [...courses]
-
-  .filter((row) => {
-
-    return Object.entries(
-      tableFilters
-    ).every(([key, value]) => {
-
-      if (!value) return true
-
-      return String(
-        row[key] ?? ''
-      )
-        .toLowerCase()
-        .includes(
-          String(value)
-            .toLowerCase()
-        )
-    })
-  })
-
-  .sort((a, b) => {
-
-    if (!sortConfig.key)
-      return 0
-
-    const valA =
-      a[sortConfig.key]
-
-    const valB =
-      b[sortConfig.key]
-
-    if (valA == null) return -1
-    if (valB == null) return 1
-
-    if (valA < valB)
-      return sortConfig.direction ===
-        'asc'
-        ? -1
-        : 1
-
-    if (valA > valB)
-      return sortConfig.direction ===
-        'asc'
-        ? 1
-        : -1
-
-    return 0
-  })
+  const processedData = processTableData(courses, columns, { search: freeSearch, filters: tableFilters, sortConfig })
 
 
   return (
@@ -190,7 +142,13 @@ const [sortConfig, setSortConfig] =
         title="Courses"
         count={courses.length}
         selectedCount={selectedRows.length} // 🔥 NEW
+        searchValue={freeSearch}
+        onSearchChange={setFreeSearch}
+        searchPlaceholder="Search courses..."
+        filterCount={Object.values(tableFilters).filter(Boolean).length}
+        onFilterClick={() => setShowSettings(true)}
         actions={[
+          ...(!isMonitor ? [
           {
             label: '',
             icon: '➕',
@@ -204,6 +162,7 @@ const [sortConfig, setSortConfig] =
             onClick: () =>
               setShowImport(true),
           },
+          ] : []),
           // 🔥 BULK ACTION
           {
             label: 'Download',
@@ -233,7 +192,7 @@ const [sortConfig, setSortConfig] =
         data={processedData}
         loading={loading}
         actions={actions}
-        selectable={true} // 🔥 ENABLE
+        selectable={!isMonitor}
         selectedRows={selectedRows}
         setSelectedRows={setSelectedRows}
       />

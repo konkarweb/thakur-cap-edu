@@ -10,8 +10,8 @@ const Sidebar = ({ collapsed, mobileOpen, closeMobile }) => {
   const menuItems = [
     { label: 'Dashboard', mark: 'D', path: '/dashboard', roles: ['ADMIN', 'MONITOR', 'STUDENT'], exact: true },
     { label: 'My learning', mark: 'L', path: '/dashboard/courseswares', roles: ['STUDENT'] },
-    { label: 'Trading ledger', mark: '₹', path: '/dashboard/trading-ledger', roles: ['ADMIN', 'MONITOR', 'STUDENT'] },
-    { label: 'Task scheduler', mark: '✓', path: '/dashboard/task-scheduler', roles: ['ADMIN', 'MONITOR', 'STUDENT'] },
+    { label: 'Trading ledger', mark: '₹', path: '/dashboard/trading-ledger', roles: ['ADMIN', 'STUDENT'] },
+    { label: 'Task scheduler', mark: '✓', path: '/dashboard/task-scheduler', roles: ['ADMIN', 'STUDENT'] },
     { label: 'Courses', mark: 'C', path: '/dashboard/courses', roles: ['ADMIN', 'MONITOR'] },
     { label: 'Templates', mark: 'T', path: '/dashboard/course-templates', roles: ['ADMIN'] },
     { label: 'Students', mark: 'S', path: '/dashboard/students', roles: ['ADMIN', 'MONITOR'] },

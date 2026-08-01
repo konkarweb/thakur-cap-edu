@@ -1,0 +1,267 @@
+.tracker-page,
+.scheduler-grid-card,
+.scheduler-desktop-view {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.scheduler-grid-card {
+  overflow: hidden;
+}
+
+.scheduler-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #aa91c8 #f1edf6;
+  scrollbar-width: thin;
+}
+
+.scheduler-table-scroll::-webkit-scrollbar {
+  height: 9px;
+}
+
+.scheduler-table-scroll::-webkit-scrollbar-track {
+  background: #f1edf6;
+  border-radius: 99px;
+}
+
+.scheduler-table-scroll::-webkit-scrollbar-thumb {
+  background: #aa91c8;
+  border-radius: 99px;
+}
+
+.scheduler-mobile-view {
+  display: none;
+}
+
+.scheduler-table td.task-col {
+  transition: background-color .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+
+.task-drag-handle {
+  display: inline-grid;
+  width: 25px;
+  height: 29px;
+  place-items: center;
+  margin-right: .4rem;
+  color: #735299;
+  background: #f2ecf9;
+  border: 1px solid #e3d8f1;
+  border-radius: 7px;
+  cursor: grab;
+  font-size: .72rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -3px;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.task-drag-handle:hover {
+  color: #fff;
+  background: #6941a5;
+  border-color: #6941a5;
+  box-shadow: 0 5px 12px rgba(105, 65, 165, .22);
+}
+
+.task-drag-handle:active {
+  cursor: grabbing;
+}
+
+.task-title-content {
+  display: inline-block;
+  width: calc(100% - 38px);
+  vertical-align: middle;
+}
+
+.scheduler-table tr.is-dragging td {
+  opacity: .48;
+  background: #f5effc;
+}
+
+.scheduler-table tr.is-dragging td.task-col {
+  box-shadow: inset 3px 0 #6941a5;
+}
+
+@media (max-width: 767px) {
+  .scheduler-grid-card {
+    padding: .8rem;
+    overflow: visible;
+  }
+
+  .scheduler-grid-card > .tracker-section-title {
+    align-items: center;
+    padding: 0 .1rem .2rem;
+  }
+
+  .scheduler-desktop-view {
+    display: none;
+  }
+
+  .scheduler-mobile-view {
+    display: grid;
+    gap: .85rem;
+    margin-top: .7rem;
+  }
+
+  .mobile-task-card {
+    min-width: 0;
+    padding: .85rem;
+    background: #fff;
+    border: 1px solid #e7e0ef;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(57, 35, 82, .06);
+  }
+
+  .mobile-task-card > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .65rem;
+  }
+
+  .mobile-task-card > header > div:first-child {
+    min-width: 0;
+  }
+
+  .mobile-task-card header strong,
+  .mobile-task-card header span {
+    display: block;
+  }
+
+  .mobile-task-card header strong {
+    overflow-wrap: anywhere;
+    color: #303d52;
+    font-size: .78rem;
+  }
+
+  .mobile-task-card header span {
+    margin-top: .15rem;
+    color: #8993a3;
+    font-size: .57rem;
+    text-transform: capitalize;
+  }
+
+  .mobile-task-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: .25rem;
+  }
+
+  .mobile-task-actions button {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    padding: 0;
+    color: #6941a5;
+    background: #f3eef9;
+    border: 1px solid #e4d9f0;
+    border-radius: 7px;
+    font-weight: 850;
+  }
+
+  .mobile-task-actions button:disabled {
+    opacity: .35;
+  }
+
+  .mobile-task-actions button.is-remove {
+    color: #b64f59;
+    background: #fff0f1;
+    border-color: #f4d6d9;
+  }
+
+  .mobile-task-progress {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem;
+    margin: .7rem 0;
+  }
+
+  .mobile-task-progress span {
+    padding: .45rem .55rem;
+    color: #7b8697;
+    background: #f7f5fa;
+    border-radius: 8px;
+    font-size: .55rem;
+  }
+
+  .mobile-task-progress b {
+    color: #4b3763;
+    font-size: .67rem;
+  }
+
+  .mobile-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .28rem;
+  }
+
+  .mobile-days-grid button {
+    display: grid;
+    min-width: 0;
+    min-height: 53px;
+    place-items: center;
+    gap: 0;
+    padding: .25rem .05rem;
+    color: #758094;
+    background: #f4f6f8;
+    border: 1px solid transparent;
+    border-radius: 8px;
+  }
+
+  .mobile-days-grid button small {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: .42rem;
+    text-transform: uppercase;
+  }
+
+  .mobile-days-grid button b {
+    color: #3e4b60;
+    font-size: .62rem;
+  }
+
+  .mobile-days-grid button i {
+    font-size: .65rem;
+    font-style: normal;
+    font-weight: 900;
+  }
+
+  .mobile-days-grid button.is-done {
+    color: #176b45;
+    background: #dff2e4;
+    border-color: #c1e4cb;
+  }
+
+  .mobile-days-grid button.is-missed {
+    color: #9e3838;
+    background: #fbe4e1;
+    border-color: #f1c8c2;
+  }
+
+  .mobile-days-grid button.is-disabled {
+    opacity: .42;
+  }
+
+  .task-entry-panel {
+    padding: .85rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .mobile-task-card {
+    padding: .7rem;
+  }
+
+  .mobile-days-grid {
+    gap: .18rem;
+  }
+
+  .mobile-days-grid button {
+    min-height: 48px;
+    border-radius: 6px;
+  }
+}

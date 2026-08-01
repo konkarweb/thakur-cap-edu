@@ -2,8 +2,10 @@ import React, { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
+import StudentPortalAssistant from '../assistant/StudentPortalAssistant'
 
 const DashboardLayout = () => {
+  const auth = JSON.parse(localStorage.getItem('auth') || '{}')
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -19,6 +21,7 @@ const DashboardLayout = () => {
         <Topbar toggleSidebar={toggleSidebar} />
         <div className="app-content"><Outlet /></div>
       </div>
+      {auth.role === 'STUDENT' && <StudentPortalAssistant />}
     </div>
   )
 }

@@ -8,7 +8,9 @@ import SnapHeaderCollapse from '../../components/SnapHeaderCollapse'
 import AssignmentEnrolledTab from '../enrollment/tabs/EnrolledAssignments'
 import EbookEnrolledTab from './tabs/EnrolledEbooks'
 import AttendanceEnrolledTab from './tabs/EnrolledAttendance'
-import { getStudentById, getEnrollmentDetails } from '../../api/students.api'
+import EnrolledRecordings from './tabs/EnrolledRecordings'
+import StudentSummary from '../students/tabs/StudentSummary'
+import { getStudentById, getEnrollmentDetails, updateStudent } from '../../api/students.api'
 
 const EnrollmentDetailsPage = () => {
   const { id } = useParams()
@@ -24,7 +26,7 @@ const EnrollmentDetailsPage = () => {
 
   useEffect(() => {
     getEnrollmentDetails(enrl_id).then(res => setEnrollment(res.data.data))
-  }, [id])
+  }, [enrl_id])
 
   if (!student || !enrollment) return null
 
@@ -68,6 +70,11 @@ const EnrollmentDetailsPage = () => {
             ),
           },
           {
+            key: 'summary',
+            label: 'Summary',
+            render: () => <StudentSummary studentId={student.user_id} enrollmentId={enrollment.enrollment_id} />,
+          },
+          {
             key: 'Assignments',
             label: 'Assignments',
             render: () => <AssignmentEnrolledTab  enrollment_id={enrollment.enrollment_id} />,
@@ -76,6 +83,11 @@ const EnrollmentDetailsPage = () => {
             key: 'Ebooks',
             label: 'Ebooks',
             render: () => <EbookEnrolledTab enrollment_id={enrollment.enrollment_id} />,
+          },
+          {
+            key: 'Recordings',
+            label: 'Recordings',
+            render: () => <EnrolledRecordings enrollment_id={enrollment.enrollment_id} />,
           },
           {
             key: 'Attendance',

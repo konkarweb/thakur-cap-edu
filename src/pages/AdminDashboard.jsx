@@ -5,7 +5,7 @@ import { getAdminDashboard } from '../api/students.api'
 const labels = {
   total_students: ['Students', 'S'], total_courses: ['Courses', 'C'], total_enrollments: ['Enrollments', 'E'],
   total_lectures: ['Lectures', 'L'], total_ebooks: ['Ebooks', 'B'], total_assignments: ['Assignments', 'A'],
-  submitted_assignments: ['Submitted', '✓'], pending_assignments: ['Pending', '!'], total_fees: ['Fees collected', '₹'],
+  submitted_assignments: ['Submitted', '✓'], reviewed_assignments: ['Checked', 'R'], pending_assignments: ['Not submitted', '!'], total_fees: ['Fees collected', '₹'],
 }
 
 export default function AdminDashboard() {
@@ -25,6 +25,10 @@ export default function AdminDashboard() {
 
   if (!data && loading) return <div className="dashboard-loading"><span className="spinner-border" />Loading workspace...</div>
   const summary = data?.summary || {}
+  const assignmentKeys = new Set(['total_assignments', 'submitted_assignments', 'reviewed_assignments'])
+  const displayMetric = (key, value) => key === 'total_fees'
+    ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(value) || 0)
+    : value ?? 0
 
   return (
     <div className="role-dashboard">
@@ -44,9 +48,10 @@ export default function AdminDashboard() {
       </section>
 
       <section className="dashboard-metric-grid">
-        {Object.entries(summary).map(([key, value]) => {
+        <article className="dashboard-metric-card"><span className="dashboard-metric-mark">A</span><div><span>Assignments / submitted / checked</span><strong>{summary.total_assignments || 0}/{summary.submitted_assignments || 0}/{summary.reviewed_assignments || 0}</strong></div></article>
+        {Object.entries(summary).filter(([key]) => !assignmentKeys.has(key)).map(([key, value]) => {
           const [label, mark] = labels[key] || [key.replaceAll('_', ' '), '•']
-          return <article className="dashboard-metric-card" key={key}><span className="dashboard-metric-mark">{mark}</span><div><span>{label}</span><strong>{value ?? 0}</strong></div></article>
+          return <article className="dashboard-metric-card" key={key}><span className="dashboard-metric-mark">{mark}</span><div><span>{label}</span><strong>{displayMetric(key, value)}</strong></div></article>
         })}
       </section>
     </div>

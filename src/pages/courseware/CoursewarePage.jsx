@@ -95,14 +95,16 @@ const CoursewarePage = () => {
     if (!enrollmentId) return
     getAssignmentsByStudentByCourse(enrollmentId)
       .then((response) => {
-        setAllAssignments(toArray(response.data?.data).map((assignment) => ({
-          id: assignment.assignment_id,
-          chapterId: assignment.chapter_id,
-          title: assignment.assignment_title,
-          dueDate: assignment.due_date,
-          status: assignment.submission_status,
-          submission_id: assignment.submission_id,
-        })))
+        setAllAssignments(toArray(response.data?.data)
+          .filter((assignment) => Number(assignment.assignment_id) > 0 && Number(assignment.assignment_is_active) === 1)
+          .map((assignment) => ({
+            id: assignment.assignment_id,
+            chapterId: assignment.chapter_id,
+            title: assignment.assignment_title,
+            dueDate: assignment.due_date,
+            status: assignment.submission_status,
+            submission_id: assignment.submission_id,
+          })))
       })
       .catch((requestError) => {
         if (requestError.response?.status !== 404) setError(requestError.response?.data?.error || 'Unable to load assignments.')
@@ -141,6 +143,9 @@ const CoursewarePage = () => {
           progress: Number(book.watched_percent) || 0,
           progress_id: book.progress_id,
           completed: Number(book.is_completed) === 1,
+          hindiVideoId: book.video_id,
+          englishVideoId: book.video_id_english,
+          videoPlatform: book.video_platform,
         }))))
       .catch(() => setEbooks([]))
       .finally(() => setEbooksLoading(false))

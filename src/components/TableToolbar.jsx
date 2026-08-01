@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 
 const TableToolbar = ({
   title,
@@ -10,7 +10,32 @@ const TableToolbar = ({
   searchPlaceholder = 'Search records...',
   filterCount = 0,
   onFilterClick,
-}) => (
+}) => {
+  const actionMenuRef = useRef(null)
+  const mobileActionMenuRef = useRef(null)
+  const runAction = (action) => {
+    actionMenuRef.current?.removeAttribute('open')
+    mobileActionMenuRef.current?.removeAttribute('open')
+    action.onClick?.()
+  }
+
+  const renderAction = (action, index, compact = false) => (
+    <button
+      type="button"
+      key={index}
+      className={compact ? `table-action-menu-item ${action.className || ''}` : (action.className || 'btn btn-light btn-sm')}
+      onClick={() => compact ? runAction(action) : action.onClick?.()}
+      disabled={action.disabled}
+      title={action.tooltip}
+    >
+      {action.icon && <span className="me-1">{action.icon}</span>}
+      <span>{action.label || action.tooltip || 'Action'}</span>
+    </button>
+  )
+  const primaryActions = actions.slice(0, 2)
+  const additionalActions = actions.slice(2)
+
+  return (
   <div className="table-toolbar-sticky modern-table-toolbar">
     <div className="table-toolbar-heading">
       <div>
@@ -57,22 +82,19 @@ const TableToolbar = ({
       )}
 
       <div className="table-toolbar-actions">
-        {actions.map((action, index) => (
-          <button
-            type="button"
-            key={index}
-            className={action.className || 'btn btn-light btn-sm'}
-            onClick={action.onClick}
-            disabled={action.disabled}
-            title={action.tooltip}
-          >
-            {action.icon && <span className="me-1">{action.icon}</span>}
-            {action.label}
-          </button>
-        ))}
+        {primaryActions.map((action, index) => renderAction(action, index))}
       </div>
+      {additionalActions.length > 0 && <details className="table-actions-menu table-actions-overflow" ref={actionMenuRef}>
+        <summary aria-label="More actions" title="More actions"><span aria-hidden="true">•••</span></summary>
+        <div className="table-actions-menu-panel">{additionalActions.map((action, index) => renderAction(action, index, true))}</div>
+      </details>}
+      {actions.length > 0 && <details className="table-actions-menu table-actions-mobile" ref={mobileActionMenuRef}>
+        <summary aria-label="Actions" title="Actions"><span aria-hidden="true">•••</span></summary>
+        <div className="table-actions-menu-panel">{actions.map((action, index) => renderAction(action, index, true))}</div>
+      </details>}
     </div>
   </div>
 )
+}
 
 export default TableToolbar

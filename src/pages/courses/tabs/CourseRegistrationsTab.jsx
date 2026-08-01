@@ -8,6 +8,7 @@ import ImportCsvModal  from '../../../components/ImportCsvModal'
 import { exportToCsv } from '../../../utils/exportToCsv'
 import { importCsv } from '../../../api/students.api'
 import TableSettingsModal from '../../../components/TableSettingsModal'
+import { processTableData } from '../../../utils/tableProcessing'
 
 const CourseRegistrationsTab = ({ CourseID }) => {
   const navigate = useNavigate()
@@ -45,10 +46,14 @@ const CourseRegistrationsTab = ({ CourseID }) => {
 
     setBulkProcessing(true)
     const failures = []
+    const emailWarnings = []
 
     for (const row of selectedRows) {
       try {
-        await sync_lms_student({ RegID: row.RegID })
+        const response = await sync_lms_student({ RegID: row.RegID })
+        if (response.data?.enrollment_email_sent === false) {
+          emailWarnings.push(`#${row.RegID}: enrollment created/synced, but email delivery failed`)
+        }
       } catch (error) {
         failures.push(`#${row.RegID}: ${getApiError(error)}`)
       }
@@ -65,8 +70,8 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     const successCount = selectedRows.length - failures.length
     window.alert(
       failures.length
-        ? `${successCount} registration(s) synced. ${failures.length} failed:\n${failures.join('\n')}`
-        : `${successCount} registration(s) synced successfully.`
+        ? `${successCount} registration(s) synced. ${failures.length} failed:\n${failures.join('\n')}${emailWarnings.length ? `\nEmail warnings:\n${emailWarnings.join('\n')}` : ''}`
+        : `${successCount} registration(s) synced successfully.${emailWarnings.length ? `\n${emailWarnings.join('\n')}` : ''}`
     )
   }
 
@@ -112,6 +117,8 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     {
       key: 'StudentGenerated',
       label: 'LMS Sync Status',
+      filterType: 'select',
+      options: [{ label: 'Fully synced', value: 'FULLY_SYNCED' }, { label: 'Partially synced', value: 'PARTIALLY_SYNCED' }, { label: 'Not synced', value: 'NOT_SYNCED' }],
       render: (_value, row) => {
         const missingItems = Array.isArray(row.MissingSyncItems)
           ? row.MissingSyncItems.join(', ')
@@ -148,7 +155,7 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     { key: 'Pincode', label: 'Pincode' },
     { key: 'Address', label: 'Address' },
     { key: 'PaymentMode', label: 'Payment Mode' },
-    { key: 'PaymentStatus', label: 'Payment Status' },
+    { key: 'PaymentStatus', label: 'Payment Status', filterType: 'select', options: [{ label: 'Paid', value: 'Paid' }, { label: 'Partially Paid', value: 'Partially Paid' }, { label: 'Pending', value: 'Pending' }] },
     { key: 'Fees', label: 'Fees' },
     { key: 'RegisteredOn', label: 'Registered On' },
    
@@ -173,62 +180,9 @@ const [searchTerm, setSearchTerm] =
   useState('')
 
 const [sortConfig, setSortConfig] =
-  useState({
-    key: '',
-    direction: 'asc'
-  })
+  useState([])
 
-  const processedData = [...data]
-
-  .filter(row => {
-
-    const matchesSearch = !searchTerm || columns.some((column) =>
-      String(row[column.key] ?? '')
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase())
-    )
-
-    if (!matchesSearch) return false
-
-    return Object.entries(filters)
-      .every(([key, value]) => {
-
-        if (!value) return true
-
-        return String(
-          row[key] ?? ''
-        )
-          .toLowerCase()
-          .includes(
-            value.toLowerCase()
-          )
-      })
-  })
-
-  .sort((a, b) => {
-
-    if (!sortConfig.key)
-      return 0
-
-    const valA =
-      a[sortConfig.key]
-
-    const valB =
-      b[sortConfig.key]
-
-    if (valA < valB)
-      return sortConfig.direction === 'asc'
-        ? -1
-        : 1
-
-    if (valA > valB)
-      return sortConfig.direction === 'asc'
-        ? 1
-        : -1
-
-    return 0
-  })
-
+  const processedData = processTableData(data.map((row) => ({ ...row, StudentGenerated: row.SyncStatus })), columns, { search: searchTerm, filters, sortConfig })
   return (
     <>
      <TableToolbar

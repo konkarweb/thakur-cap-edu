@@ -529,6 +529,74 @@
   gap: 1rem;
 }
 
+.ebook-language-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: .8rem .9rem;
+  background: #f8fafc;
+  border: 1px solid var(--lms-border);
+  border-radius: 13px;
+}
+
+.ebook-language-toolbar strong {
+  display: block;
+  margin-top: .15rem;
+  color: var(--lms-ink);
+  font-size: .78rem;
+}
+
+.ebook-language-availability {
+  display: block;
+  margin-top: .25rem;
+  color: var(--lms-muted);
+  font-size: .6rem;
+}
+
+.ebook-variant-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem;
+  margin: -.25rem 0 .85rem;
+  padding: .5rem .6rem;
+  background: #f8fafc;
+  border-radius: 9px;
+}
+
+.ebook-variant-picker > span {
+  color: var(--lms-muted);
+  font-size: .62rem;
+  font-weight: 750;
+}
+
+.ebook-variant-picker > div {
+  display: flex;
+  gap: .3rem;
+}
+
+.ebook-variant-picker button {
+  padding: .3rem .55rem;
+  color: #687386;
+  background: #fff;
+  border: 1px solid var(--lms-border);
+  border-radius: 7px;
+  font-size: .62rem;
+  font-weight: 700;
+}
+
+.ebook-variant-picker button.is-active {
+  color: #fff;
+  background: var(--lms-primary);
+  border-color: var(--lms-primary);
+}
+
+.ebook-variant-picker button:disabled {
+  opacity: .45;
+}
+
 .lms-ebook-card,
 .lms-lecture-card {
   overflow: hidden;
@@ -701,6 +769,9 @@
 }
 
 @media (max-width: 560px) {
+  .ebook-language-toolbar { align-items: stretch; flex-direction: column; }
+  .ebook-language-toolbar .lms-segmented-control { width: 100%; }
+  .ebook-language-toolbar .lms-segmented-control button { flex: 1; }
   .lms-course-stats { grid-template-columns: 1fr; }
   .lms-course-stats div + div { border-top: 1px solid rgba(255, 255, 255, 0.14); border-left: 0; }
   .lms-content-section,

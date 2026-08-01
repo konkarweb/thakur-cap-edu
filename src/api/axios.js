@@ -1,7 +1,8 @@
 import axios from 'axios'
+import { API_BASE_URL } from '../config/urls'
 
 const api = axios.create({
-  baseURL: 'http://localhost/edu/api',
+  baseURL: API_BASE_URL,
 })
 
 // Attach Basic Auth automatically

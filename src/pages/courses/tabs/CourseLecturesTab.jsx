@@ -1,13 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import TableToolbar from '../../../components/TableToolbar'
 import DataTable from '../../../components/DataTable'
 
-import { getLecturesByCourse } from '../../../api/students.api'
+import { bulkDeleteContent, getLecturesByCourse } from '../../../api/students.api'
 import ImportCsvModal  from '../../../components/ImportCsvModal'
 import { exportToCsv } from '../../../utils/exportToCsv'
 import { importCsv } from '../../../api/students.api'
+import TableSettingsModal from '../../../components/TableSettingsModal'
+import { processTableData } from '../../../utils/tableProcessing'
 
 const CourseLecturesTab = ({ CourseID }) => {
 
@@ -19,28 +21,17 @@ const CourseLecturesTab = ({ CourseID }) => {
   const [searchValue, setSearchValue] = useState('')
   const [selectedDate, setSelectedDate] = useState('')
   const [sortDirection, setSortDirection] = useState('ASC')
-
-  const filteredData = useMemo(() => {
-    const query = searchValue.trim().toLowerCase()
-
-    return data
-      .filter((lecture) => {
-        if (selectedDate && lecture.lecture_date !== selectedDate) return false
-        if (!query) return true
-
-        return [
-          lecture.lecture_id,
-          lecture.lecture_title,
-          lecture.video_platform,
-          lecture.tag,
-        ].some((value) => String(value ?? '').toLowerCase().includes(query))
-      })
-      .sort((a, b) => {
-        const dateA = new Date(`${a.lecture_date || '1970-01-01'}T${a.lecture_time || '00:00:00'}`)
-        const dateB = new Date(`${b.lecture_date || '1970-01-01'}T${b.lecture_time || '00:00:00'}`)
-        return sortDirection === 'ASC' ? dateA - dateB : dateB - dateA
-      })
-  }, [data, searchValue, selectedDate, sortDirection])
+  const [deleting, setDeleting] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  const [filters, setFilters] = useState({})
+  const [sortConfig, setSortConfig] = useState([{ key: 'lecture_date', direction: 'asc' }, { key: 'lecture_time', direction: 'asc' }])
+  const deleteSelected = async () => {
+    if (!selectedRows.length || !window.confirm(`Delete ${selectedRows.length} lecture(s) and all linked attendance/recording progress?`)) return
+    setDeleting(true)
+    try { await bulkDeleteContent('lectures', selectedRows.map((row) => row.lecture_id)); const selected = new Set(selectedRows.map((row) => Number(row.lecture_id))); setData((rows) => rows.filter((row) => !selected.has(Number(row.lecture_id)))); setSelectedRows([]) }
+    catch (error) { window.alert(error.response?.data?.error || 'Unable to delete selected lectures.') }
+    finally { setDeleting(false) }
+  }
 
   const columns = [
     {
@@ -76,6 +67,8 @@ const CourseLecturesTab = ({ CourseID }) => {
       label: 'Tag',
     },
   ]
+  const effectiveSort = sortConfig.length ? sortConfig : [{ key: 'lecture_date', direction: sortDirection.toLowerCase() }, { key: 'lecture_time', direction: sortDirection.toLowerCase() }]
+  const filteredData = processTableData(data.filter((lecture) => !selectedDate || lecture.lecture_date === selectedDate), columns, { search: searchValue, filters, sortConfig: effectiveSort })
 
   useEffect(() => {
 
@@ -125,7 +118,10 @@ const CourseLecturesTab = ({ CourseID }) => {
         searchValue={searchValue}
         onSearchChange={setSearchValue}
         searchPlaceholder="Search lecture name, tag or platform..."
+        filterCount={Object.values(filters).filter(Boolean).length}
+        onFilterClick={() => setShowSettings(true)}
         actions={[
+          { label: deleting ? 'Deleting...' : 'Delete selected', className: 'btn btn-danger btn-sm', disabled: !selectedRows.length || deleting, onClick: deleteSelected },
           {
             label: 'Add Lecture',
             icon: '➕',
@@ -162,13 +158,13 @@ const CourseLecturesTab = ({ CourseID }) => {
         </label>
         <label>
           <span>Sort by schedule</span>
-          <select className="form-select" value={sortDirection} onChange={(event) => setSortDirection(event.target.value)}>
+          <select className="form-select" value={sortDirection} onChange={(event) => { const value = event.target.value; setSortDirection(value); setSortConfig([{ key: 'lecture_date', direction: value.toLowerCase() }, { key: 'lecture_time', direction: value.toLowerCase() }]) }}>
             <option value="ASC">Oldest first</option>
             <option value="DESC">Newest first</option>
           </select>
         </label>
         {(searchValue || selectedDate || sortDirection !== 'ASC') && (
-          <button type="button" className="btn btn-link btn-sm" onClick={() => { setSearchValue(''); setSelectedDate(''); setSortDirection('ASC') }}>
+          <button type="button" className="btn btn-link btn-sm" onClick={() => { setSearchValue(''); setSelectedDate(''); setSortDirection('ASC'); setFilters({}); setSortConfig([{ key: 'lecture_date', direction: 'asc' }, { key: 'lecture_time', direction: 'asc' }]) }}>
             Clear filters
           </button>
         )}
@@ -208,6 +204,7 @@ const CourseLecturesTab = ({ CourseID }) => {
         setData(rows)
         } ) }
       />
+      <TableSettingsModal show={showSettings} onClose={() => setShowSettings(false)} columns={columns} filters={filters} setFilters={setFilters} sortConfig={sortConfig} setSortConfig={setSortConfig} />
     </>
   )
 }

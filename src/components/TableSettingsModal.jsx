@@ -10,11 +10,12 @@ const TableSettingsModal = ({
   setSortConfig,
 }) => {
   const [localFilters, setLocalFilters] = useState(filters)
-  const [localSort, setLocalSort] = useState(sortConfig)
+  const normalizeSorts = (value) => Array.isArray(value) ? value : (value?.key ? [value] : [])
+  const [localSort, setLocalSort] = useState(normalizeSorts(sortConfig))
 
   useEffect(() => {
     setLocalFilters(filters)
-    setLocalSort(sortConfig)
+    setLocalSort(normalizeSorts(sortConfig))
   }, [filters, sortConfig, show])
 
   if (!show) return null
@@ -29,7 +30,7 @@ const TableSettingsModal = ({
 
   const resetSettings = () => {
     setLocalFilters(Object.fromEntries(columns.map((column) => [column.key, ''])))
-    setLocalSort({ key: '', direction: 'asc' })
+    setLocalSort([])
   }
 
   return (
@@ -54,29 +55,20 @@ const TableSettingsModal = ({
               {columns.map((column) => (
                 <label className="table-filter-field" key={column.key}>
                   <span>{column.label}</span>
-                  <input
-                    type="search"
-                    className="form-control"
-                    value={localFilters[column.key] || ''}
-                    placeholder={`Filter by ${column.label.toLowerCase()}`}
-                    onChange={(event) => setLocalFilters((current) => ({
-                      ...current,
-                      [column.key]: event.target.value,
-                    }))}
-                  />
+                  {column.filterType === 'select' ? <select className="form-select" value={localFilters[column.key] || ''} onChange={(event) => setLocalFilters((current) => ({ ...current, [column.key]: event.target.value }))}><option value="">All</option>{(column.options || []).map((option) => <option key={String(option.value)} value={option.value}>{option.label}</option>)}</select> : <input type="search" className="form-control" value={localFilters[column.key] || ''} placeholder={`Filter by ${column.label.toLowerCase()}`} onChange={(event) => setLocalFilters((current) => ({ ...current, [column.key]: event.target.value }))} />}
                 </label>
               ))}
             </div>
 
             <div className="table-sort-panel">
               <div className="filter-section-heading">Sort records</div>
-              <div className="row g-3">
+              {localSort.map((sort, index) => <div className="row g-3 mb-2" key={index}>
                 <label className="col-md-7 table-filter-field">
-                  <span>Sort field</span>
+                  <span>Sort field {index + 1}</span>
                   <select
                     className="form-select"
-                    value={localSort.key}
-                    onChange={(event) => setLocalSort((current) => ({ ...current, key: event.target.value }))}
+                    value={sort.key}
+                    onChange={(event) => setLocalSort((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, key: event.target.value } : item))}
                   >
                     <option value="">Default order</option>
                     {columns.map((column) => (
@@ -89,14 +81,15 @@ const TableSettingsModal = ({
                   <span>Direction</span>
                   <select
                     className="form-select"
-                    value={localSort.direction}
-                    onChange={(event) => setLocalSort((current) => ({ ...current, direction: event.target.value }))}
+                    value={sort.direction}
+                    onChange={(event) => setLocalSort((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, direction: event.target.value } : item))}
                   >
                     <option value="asc">Ascending</option>
                     <option value="desc">Descending</option>
                   </select>
-                </label>
-              </div>
+                </label><div className="col-12"><button type="button" className="btn btn-link btn-sm text-danger p-0" onClick={() => setLocalSort((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove sort</button></div>
+              </div>)}
+              <button type="button" className="btn btn-light btn-sm" onClick={() => setLocalSort((current) => [...current, { key: '', direction: 'asc' }])}>+ Add sort field</button>
             </div>
           </div>
 

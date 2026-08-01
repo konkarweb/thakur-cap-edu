@@ -73,6 +73,7 @@ const EbookDetailsPage = () => {
               { label: 'Book Name', value: ebook.book_name },
               { label: 'Platform', value: ebook.video_platform },
               { label: 'Duration', value: ebook.duration_seconds },
+              { label: 'Reading period', value: ebook.reading_start_date && ebook.reading_due_date ? `${ebook.reading_start_date} to ${ebook.reading_due_date}` : 'Not scheduled' },
             ]}
           />
         </SnapHeaderCollapse>
@@ -90,7 +91,8 @@ const EbookDetailsPage = () => {
                 onSave={handleSave}
                 fields={[
                   { key: 'book_name', label: 'Book Name', col: 'col-md-6' },
-                  { key: 'video_id', label: 'Video ID', col: 'col-md-6' },
+                  { key: 'video_id', label: 'Hindi Video ID (Default)', col: 'col-md-6' },
+                  { key: 'video_id_english', label: 'English Video ID (Optional)', col: 'col-md-6' },
 
                   {
                     key: 'video_platform',
@@ -111,6 +113,9 @@ const EbookDetailsPage = () => {
                     type: 'number',
                     col: 'col-md-6',
                   },
+
+                  { key: 'reading_start_date', label: 'Reading Start Date', type: 'date', col: 'col-md-6' },
+                  { key: 'reading_due_date', label: 'Reading Due Date', type: 'date', col: 'col-md-6' },
 
                   {
                     key: 'is_active',

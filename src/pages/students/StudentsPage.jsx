@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { getStudents } from '../../api/students.api'
+import { getStudents, updateStudentStatus } from '../../api/students.api'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import DynamicFilter from '../../components/filters/DynamicFilter'
 import FilterCollapse from '../../components/FilterCollapse'
@@ -16,6 +16,8 @@ const StudentsPage = () => {
   const [filters, setFilters] = useState({})
   const [students, setStudents] = useState([])
   const [loading, setLoading] = useState(false)
+  const [selectedRows, setSelectedRows] = useState([])
+  const [updatingStatus, setUpdatingStatus] = useState(false)
 
   const studentFilters = [
   
@@ -66,8 +68,25 @@ const StudentsPage = () => {
      },
   { key: 'student_name', label: 'Name' },
   { key: 'student_email', label: 'Email' },
-  { key: 'Courses', label: 'Course Enrolled' }
+  { key: 'Courses', label: 'Course Enrolled' },
+  { key: 'student_active', label: 'Portal Access', render: (value) => Number(value) === 1 ? 'Allowed' : 'Blocked' }
 ]
+
+  const changePortalAccess = async (isActive) => {
+    if (!selectedRows.length || updatingStatus) return
+    const message = isActive
+      ? `Restore portal access for ${selectedRows.length} selected student(s)?`
+      : `Block ${selectedRows.length} selected student(s) from logging in to the entire portal? Their data and progress will be retained.`
+    if (!window.confirm(message)) return
+    setUpdatingStatus(true)
+    try {
+      await updateStudentStatus(selectedRows.map((row) => row.student_id), isActive ? 1 : 0)
+      const ids = new Set(selectedRows.map((row) => Number(row.student_id)))
+      setStudents((rows) => rows.map((row) => ids.has(Number(row.student_id)) ? { ...row, student_active: isActive ? 1 : 0 } : row))
+      setSelectedRows([])
+    } catch (error) { window.alert(error.response?.data?.error || 'Unable to update portal access.') }
+    finally { setUpdatingStatus(false) }
+  }
 
   const fetchStudents = async (appliedFilters = {}) => {
   setLoading(true)
@@ -102,7 +121,10 @@ onSearch={fetchStudents}
     <TableToolbar
   title="Students"
   count={students.length}
+  selectedCount={selectedRows.length}
   actions={[
+    { label: 'Block portal access', className: 'btn btn-danger btn-sm', disabled: !selectedRows.length || updatingStatus, onClick: () => changePortalAccess(false) },
+    { label: 'Restore portal access', className: 'btn btn-success btn-sm', disabled: !selectedRows.length || updatingStatus, onClick: () => changePortalAccess(true) },
     {
       label: 'Add Student',
       icon: '➕',
@@ -125,6 +147,9 @@ onSearch={fetchStudents}
       columns={columns}
       data={students}
       loading={loading}
+      selectable={true}
+      selectedRows={selectedRows}
+      setSelectedRows={setSelectedRows}
     />
 
      

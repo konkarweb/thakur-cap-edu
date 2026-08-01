@@ -19,6 +19,7 @@ const CourseDetailsPage = () => {
 
   const { id } = useParams()
   const navigate = useNavigate()
+  const isMonitor = JSON.parse(localStorage.getItem('auth') || '{}')?.role === 'MONITOR'
 
  const isNew = id === 'new' || id === 'newtemplate'
 
@@ -35,7 +36,7 @@ const isTemplate = id === 'newtemplate'
       setCourse({})
     }
 
-    getCourseTypes().then(res => {
+    if (!isMonitor) getCourseTypes().then(res => {
 
       const formatted = res.map(item => ({
         label: item.CourseType + " - " + item.CourseTypeDesc,
@@ -221,7 +222,7 @@ const isCourseTemplate =
             render: () => <CourseStudentsTab CourseID={id} />,
           },
 
-        ]}
+        ].filter((tab) => !isMonitor || ['summary', 'students'].includes(tab.key))}
       />
     </>
   )

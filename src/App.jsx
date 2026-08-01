@@ -70,8 +70,8 @@ function App() {
     <Route path="attendance/:id" element={<RoleRoute roles={["ADMIN", "MONITOR"]}><AttendanceDetailsPage /></RoleRoute>} />
     <Route path="courseswares" element={<RoleRoute roles={["STUDENT"]}><CoursewarePage /></RoleRoute>} />
     <Route path="courses">
-      <Route index element={<RoleRoute roles={["ADMIN"]}><CoursesPage /></RoleRoute>} />
-      <Route path=":id" element={<RoleRoute roles={["ADMIN"]}><CourseDetailsPage /></RoleRoute>} />
+      <Route index element={<RoleRoute roles={["ADMIN", "MONITOR"]}><CoursesPage /></RoleRoute>} />
+      <Route path=":id" element={<RoleRoute roles={["ADMIN", "MONITOR"]}><CourseDetailsPage /></RoleRoute>} />
       <Route path=":id/registrations/:reg_id" element={<RoleRoute roles={["ADMIN"]}><RegistrationDetailsPage /></RoleRoute>} />
       <Route path=":id/chapters/:chapter_id" element={<RoleRoute roles={["ADMIN"]}><ChapterDetailsPage /></RoleRoute>} />
       <Route path=":id/ebooks/:ebook_id" element={<RoleRoute roles={["ADMIN"]}><EbookDetailsPage /></RoleRoute>} />
@@ -80,8 +80,8 @@ function App() {
       <Route path=":id/chapters/:chapter_id/topics/:topic_id" element={<RoleRoute roles={["ADMIN"]}><TopicDetailsPage /></RoleRoute>} />
     </Route>
     <Route path="course-templates" element={<RoleRoute roles={["ADMIN"]}><CourseTemplatesPage /></RoleRoute>} />
-    <Route path="trading-ledger" element={<RoleRoute roles={["ADMIN", "MONITOR", "STUDENT"]}><TradingLedgerPage /></RoleRoute>} />
-    <Route path="task-scheduler" element={<RoleRoute roles={["ADMIN", "MONITOR", "STUDENT"]}><TaskSchedulerPage /></RoleRoute>} />
+    <Route path="trading-ledger" element={<RoleRoute roles={["ADMIN", "STUDENT"]}><TradingLedgerPage /></RoleRoute>} />
+    <Route path="task-scheduler" element={<RoleRoute roles={["ADMIN", "STUDENT"]}><TaskSchedulerPage /></RoleRoute>} />
     
     <Route path="profile" element={<ProfileView />} />
     <Route path="profile/edit" element={<ProfileEdit />} />
