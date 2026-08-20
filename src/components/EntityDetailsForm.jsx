@@ -66,6 +66,7 @@ const EntityDetailsForm = ({
 
     } catch (err) {
       console.error("Save failed", err)
+      window.alert(err.response?.data?.error || err.message || 'Unable to save changes.')
     }
   }
 

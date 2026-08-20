@@ -8,6 +8,7 @@ const TableToolbar = ({
   searchValue = '',
   onSearchChange,
   searchPlaceholder = 'Search records...',
+  extraControls = null,
   filterCount = 0,
   onFilterClick,
 }) => {
@@ -72,6 +73,8 @@ const TableToolbar = ({
           )}
         </div>
       )}
+
+      {extraControls && <div className="table-toolbar-extra">{extraControls}</div>}
 
       {onFilterClick && (
         <button type="button" className="btn table-filter-button" onClick={onFilterClick}>

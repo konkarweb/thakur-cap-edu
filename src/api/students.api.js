@@ -172,7 +172,7 @@ params: { user_id: userId },
 })
 }
 
-export const updateStudent = (user_id, payload) => {
+const updateStudentMock = (user_id, payload) => {
 console.log('UPDATE STUDENT (mock)', user_id, payload)
 
 
@@ -269,6 +269,9 @@ export const createRegistration = (payload) =>
 
 export const deleteRegistration = ({ RegID }) =>
   api.post('/admin/delete_registration', { RegID })
+
+export const deleteStudentsPermanently = (registration_ids, confirmation) =>
+  api.post('/admin/delete_students_permanently', { registration_ids, confirmation })
 
 export const updateEnrollmentStatus = (enrollment_ids, is_active) =>
   api.post('/admin/update_enrollment_status', { enrollment_ids, is_active })
@@ -372,6 +375,16 @@ export const importZoomAttendance = (lecture_id, lecture_duration_minutes, file)
   })
 }
 
+export const updateStudent = (user_id, payload) =>
+api.post('/admin/update_student', {
+user_id,
+full_name: payload.full_name,
+email: payload.email,
+})
+
+export const deleteMonitor = (monitor_id) =>
+  api.post('/admin/delete_monitor', { monitor_id })
+
 
 export const importCsv = (
   entityName,
@@ -409,8 +422,11 @@ export const updateLecture = (lecture_id, payload) =>
   export const syncCourse = (payload) =>
   api.post('/admin/sync_course', payload)
 
-   export const sync_lms_student = (payload) =>
+export const sync_lms_student = (payload) =>
   api.post('/admin/sync_lms_student', payload)
+
+export const resetRegistrationPasswords = (registration_ids) =>
+  api.post('/admin/reset_registration_passwords', { registration_ids })
 
 export const createSubmissionItem = (formData) => {
 return api.post(

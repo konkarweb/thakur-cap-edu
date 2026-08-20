@@ -17,6 +17,7 @@ const ChangePassword = () => {
 
     const res = await fetch(
       "https://thakurcapital.com/edu/api/user/change_password",
+//"http://localhost/edu/api/user/change_password",
       {
         method: "POST",
         headers: {

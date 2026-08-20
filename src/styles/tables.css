@@ -72,6 +72,34 @@
   box-shadow: inset 0 -1px 0 var(--table-border);
 }
 
+.data-table-sort {
+  display: flex;
+  width: 100%;
+  min-width: max-content;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+
+.data-table-sort small {
+  color: #98a2b3;
+  font-size: 0.72rem;
+}
+
+.data-table-sort:hover,
+.data-table-sort.is-active,
+.data-table-sort.is-active small {
+  color: var(--table-primary);
+}
+
 .data-table tbody tr {
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
@@ -245,6 +273,51 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.table-toolbar-extra {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.table-toolbar-date {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.5rem 0 0.7rem;
+  color: #667085;
+  background: #f8fafc;
+  border: 1px solid #dfe4eb;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table-toolbar-date input {
+  width: 132px;
+  height: 32px;
+  padding: 0 0.35rem;
+  background: #fff;
+  border: 1px solid #e0e5ec;
+  border-radius: 7px;
+  font-size: 0.72rem;
+}
+
+.table-toolbar-date button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  color: #7a8494;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.table-toolbar-date button:hover {
+  background: #e9edf4;
 }
 
 .table-toolbar-controls {
@@ -523,6 +596,20 @@
   .table-toolbar-controls,
   .table-search-box {
     width: 100%;
+  }
+
+  .table-toolbar-extra,
+  .table-toolbar-date {
+    width: 100%;
+  }
+
+  .table-toolbar-extra {
+    grid-column: 1 / -1;
+  }
+
+  .table-toolbar-date input {
+    flex: 1;
+    width: auto;
   }
 
   .table-toolbar-controls {

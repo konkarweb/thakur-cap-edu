@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { getMonitors } from '../../api/students.api'
+import { deleteMonitor, getMonitors } from '../../api/students.api'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import DataTable from '../../components/DataTable'
 import DynamicFilter from '../../components/filters/DynamicFilter'
@@ -39,6 +39,8 @@ const MonitorsPage = () => {
   const navigate = useNavigate()
   const [monitors, setMonitors] = useState([])
   const [loading, setLoading] = useState(false)
+  const [selectedRows, setSelectedRows] = useState([])
+  const [deleting, setDeleting] = useState(false)
 
   const columns = [
     {
@@ -74,6 +76,32 @@ const MonitorsPage = () => {
     fetchMonitors()
   }, [])
 
+  const deleteSelected = async () => {
+    if (!selectedRows.length || deleting) return
+
+    const names = selectedRows.map((row) => row.monitor_name).join(', ')
+    const confirmed = window.confirm(
+      `Delete ${selectedRows.length} selected monitor(s): ${names}?\n\nAll assigned student enrollments will first be moved to default.monitor@thakurcapital.com.`,
+    )
+    if (!confirmed) return
+
+    setDeleting(true)
+    try {
+      const results = await Promise.allSettled(
+        selectedRows.map((row) => deleteMonitor(row.monitor_id)),
+      )
+      const failures = results.filter((result) => result.status === 'rejected')
+      if (failures.length) {
+        const message = failures[0].reason?.response?.data?.error || 'Some monitors could not be deleted.'
+        window.alert(`${message}${failures.length > 1 ? ` (${failures.length} failed)` : ''}`)
+      }
+      setSelectedRows([])
+      await fetchMonitors()
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
     <div>
       <Breadcrumbs
@@ -90,6 +118,7 @@ const MonitorsPage = () => {
       <TableToolbar
         title="Monitors"
         count={monitors.length}
+        selectedCount={selectedRows.length}
         actions={[
           {
             label: 'Add Monitor',
@@ -97,10 +126,23 @@ const MonitorsPage = () => {
             className: 'btn btn-primary btn-sm',
             onClick: () => navigate('/dashboard/monitors/new'),
           },
+          {
+            label: deleting ? 'Deleting...' : 'Delete selected',
+            className: 'btn btn-danger btn-sm',
+            disabled: !selectedRows.length || deleting,
+            onClick: deleteSelected,
+          },
         ]}
       />
 
-      <DataTable columns={columns} data={monitors} loading={loading} />
+      <DataTable
+        columns={columns}
+        data={monitors}
+        loading={loading}
+        selectable
+        selectedRows={selectedRows}
+        setSelectedRows={setSelectedRows}
+      />
     </div>
   )
 }

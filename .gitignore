@@ -8,6 +8,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.android-tools/
+android/release-signing/
+android/keystore.properties
 dist
 dist-ssr
 *.local

@@ -119,6 +119,12 @@ const RegistrationDetailsPage = () => {
                     key: 'PaymentStatus',
                     label: 'Payment Status',
                     col: 'col-md-6',
+                    type: 'select',
+                    options: [
+                      { label: 'Not paid', value: 'Not paid' },
+                      { label: 'Partially Paid', value: 'Partially Paid' },
+                      { label: 'Paid', value: 'Paid' },
+                    ],
                   },
 
                   { key: 'Fees', label: 'Fees', col: 'col-md-6', type: 'number' },

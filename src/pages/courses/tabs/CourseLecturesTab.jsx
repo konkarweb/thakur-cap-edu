@@ -20,7 +20,6 @@ const CourseLecturesTab = ({ CourseID }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [searchValue, setSearchValue] = useState('')
   const [selectedDate, setSelectedDate] = useState('')
-  const [sortDirection, setSortDirection] = useState('ASC')
   const [deleting, setDeleting] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [filters, setFilters] = useState({})
@@ -67,8 +66,7 @@ const CourseLecturesTab = ({ CourseID }) => {
       label: 'Tag',
     },
   ]
-  const effectiveSort = sortConfig.length ? sortConfig : [{ key: 'lecture_date', direction: sortDirection.toLowerCase() }, { key: 'lecture_time', direction: sortDirection.toLowerCase() }]
-  const filteredData = processTableData(data.filter((lecture) => !selectedDate || lecture.lecture_date === selectedDate), columns, { search: searchValue, filters, sortConfig: effectiveSort })
+  const filteredData = processTableData(data.filter((lecture) => !selectedDate || lecture.lecture_date === selectedDate), columns, { search: searchValue, filters, sortConfig })
 
   useEffect(() => {
 
@@ -118,8 +116,7 @@ const CourseLecturesTab = ({ CourseID }) => {
         searchValue={searchValue}
         onSearchChange={setSearchValue}
         searchPlaceholder="Search lecture name, tag or platform..."
-        filterCount={Object.values(filters).filter(Boolean).length}
-        onFilterClick={() => setShowSettings(true)}
+        extraControls={<label className="table-toolbar-date"><span>Lecture date</span><input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />{selectedDate && <button type="button" onClick={() => setSelectedDate('')} aria-label="Clear lecture date">×</button>}</label>}
         actions={[
           { label: deleting ? 'Deleting...' : 'Delete selected', className: 'btn btn-danger btn-sm', disabled: !selectedRows.length || deleting, onClick: deleteSelected },
           {
@@ -128,6 +125,12 @@ const CourseLecturesTab = ({ CourseID }) => {
             className: 'btn btn-primary btn-sm',
             onClick: () =>
               navigate(`/dashboard/courses/${CourseID}/lectures/new`),
+          },
+          {
+            label: `Filters${Object.values(filters).filter(Boolean).length ? ` (${Object.values(filters).filter(Boolean).length})` : ''}`,
+            icon: '☷',
+            className: 'btn btn-light btn-sm',
+            onClick: () => setShowSettings(true),
           },
          {
             label: 'Import',
@@ -150,25 +153,6 @@ const CourseLecturesTab = ({ CourseID }) => {
           },
         ]}
       />
-
-      <div className="table-inline-filters">
-        <label>
-          <span>Lecture date</span>
-          <input type="date" className="form-control" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
-        </label>
-        <label>
-          <span>Sort by schedule</span>
-          <select className="form-select" value={sortDirection} onChange={(event) => { const value = event.target.value; setSortDirection(value); setSortConfig([{ key: 'lecture_date', direction: value.toLowerCase() }, { key: 'lecture_time', direction: value.toLowerCase() }]) }}>
-            <option value="ASC">Oldest first</option>
-            <option value="DESC">Newest first</option>
-          </select>
-        </label>
-        {(searchValue || selectedDate || sortDirection !== 'ASC') && (
-          <button type="button" className="btn btn-link btn-sm" onClick={() => { setSearchValue(''); setSelectedDate(''); setSortDirection('ASC'); setFilters({}); setSortConfig([{ key: 'lecture_date', direction: 'asc' }, { key: 'lecture_time', direction: 'asc' }]) }}>
-            Clear filters
-          </button>
-        )}
-      </div>
 
       <DataTable
         columns={columns}

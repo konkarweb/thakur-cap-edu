@@ -13,7 +13,6 @@ import MonitorPerformanceSummary from '../../components/monitors/MonitorPerforma
 const emptyMonitor = {
   full_name: '',
   email: '',
-  phone: '',
   is_active: '1',
   role: 'MONITOR',
 }
@@ -21,7 +20,6 @@ const emptyMonitor = {
 const monitorFields = [
   { key: 'full_name', label: 'Full Name', col: 'col-md-6' },
   { key: 'email', label: 'Email', col: 'col-md-6' },
-  { key: 'phone', label: 'Phone', col: 'col-md-6' },
   {
     key: 'is_active',
     label: 'Is Active',

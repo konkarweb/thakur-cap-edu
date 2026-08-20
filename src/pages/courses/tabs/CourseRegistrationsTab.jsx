@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { deleteRegistration, sync_lms_student } from '../../../api/students.api'
+import { deleteRegistration, deleteStudentsPermanently, resetRegistrationPasswords, sync_lms_student } from '../../../api/students.api'
 import { useNavigate } from 'react-router-dom'
 import TableToolbar from '../../../components/TableToolbar'
 import { getRegistrationsByCourse } from '../../../api/students.api'
@@ -51,7 +51,10 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     for (const row of selectedRows) {
       try {
         const response = await sync_lms_student({ RegID: row.RegID })
-        if (response.data?.enrollment_email_sent === false) {
+        if (
+          response.data?.enrollment_created === true &&
+          response.data?.enrollment_email_sent === false
+        ) {
           emailWarnings.push(`#${row.RegID}: enrollment created/synced, but email delivery failed`)
         }
       } catch (error) {
@@ -79,7 +82,7 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     if (!selectedRows.length) return
 
     const confirmed = window.confirm(
-      `Permanently delete ${selectedRows.length} selected registration(s)? This cannot be undone.`
+      `Delete ${selectedRows.length} selected registration record(s) only? Linked LMS users, enrollments and progress will be preserved.`
     )
     if (!confirmed) return
 
@@ -105,6 +108,60 @@ const CourseRegistrationsTab = ({ CourseID }) => {
         ? `${deletedIds.length} registration(s) deleted. ${failures.length} failed:\n${failures.join('\n')}`
         : `${deletedIds.length} registration(s) deleted successfully.`
     )
+  }
+
+  const handlePasswordReset = async () => {
+    if (!selectedRows.length) return
+    const confirmed = window.confirm(
+      `Reset the LMS password to Welcome@123 for users linked to ${selectedRows.length} selected registration(s) and send them an email?`
+    )
+    if (!confirmed) return
+
+    setBulkProcessing(true)
+    try {
+      const response = await resetRegistrationPasswords(selectedRows.map((row) => row.RegID))
+      const result = response.data || {}
+      const skipped = result.skipped || []
+      const emailFailures = result.email_failures || []
+      const details = [
+        `${result.unique_users_reset || 0} LMS user password(s) reset.`,
+        `${result.emails_sent || 0} email(s) sent.`,
+      ]
+      if (skipped.length) details.push(`${skipped.length} registration(s) skipped:\n${skipped.map((item) => `#${item.registration_id}: ${item.reason}`).join('\n')}`)
+      if (emailFailures.length) details.push(`${emailFailures.length} password(s) reset but email delivery failed:\n${emailFailures.map((item) => `${item.email}: ${item.reason}`).join('\n')}`)
+      window.alert(details.join('\n\n'))
+      setSelectedRows([])
+    } catch (error) {
+      window.alert(`Password reset failed: ${getApiError(error)}`)
+    } finally {
+      setBulkProcessing(false)
+    }
+  }
+
+  const handlePermanentDelete = async () => {
+    if (!selectedRows.length) return
+    const confirmation = window.prompt(
+      `This permanently deletes the linked LMS user, every enrollment, attendance and recording progress, assignment submission, ebook progress, task, trade and registration.\n\nType DELETE PERMANENTLY to delete users linked to ${selectedRows.length} selected registration(s).`
+    )
+    if (confirmation !== 'DELETE PERMANENTLY') {
+      if (confirmation !== null) window.alert('Permanent deletion cancelled because the confirmation text did not match.')
+      return
+    }
+    setBulkProcessing(true)
+    try {
+      const response = await deleteStudentsPermanently(selectedRows.map((row) => row.RegID), confirmation)
+      const deleted = response.data?.deleted_users || []
+      const skipped = response.data?.skipped || []
+      await fetchCourseRegistrations()
+      setSelectedRows([])
+      const details = [`${deleted.length} LMS user(s) permanently deleted.`]
+      if (skipped.length) details.push(`${skipped.length} skipped:\n${skipped.map((item) => `#${item.registration_id}: ${item.reason}`).join('\n')}`)
+      window.alert(details.join('\n\n'))
+    } catch (error) {
+      window.alert(`Permanent deletion failed: ${getApiError(error)}`)
+    } finally {
+      setBulkProcessing(false)
+    }
   }
 
   const columns = [
@@ -155,7 +212,7 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     { key: 'Pincode', label: 'Pincode' },
     { key: 'Address', label: 'Address' },
     { key: 'PaymentMode', label: 'Payment Mode' },
-    { key: 'PaymentStatus', label: 'Payment Status', filterType: 'select', options: [{ label: 'Paid', value: 'Paid' }, { label: 'Partially Paid', value: 'Partially Paid' }, { label: 'Pending', value: 'Pending' }] },
+    { key: 'PaymentStatus', label: 'Payment Status', filterType: 'select', options: [{ label: 'Not paid', value: 'Not paid' }, { label: 'Partially Paid', value: 'Partially Paid' }, { label: 'Paid', value: 'Paid' }] },
     { key: 'Fees', label: 'Fees' },
     { key: 'RegisteredOn', label: 'Registered On' },
    
@@ -206,8 +263,24 @@ const [sortConfig, setSortConfig] =
             label: 'Delete selected',
             className: 'btn btn-danger btn-sm',
             disabled: selectedRows.length === 0 || bulkProcessing,
-            tooltip: 'Delete selected registrations',
+            tooltip: 'Delete registration records only; preserve LMS users',
             onClick: handleBulkDelete,
+          },
+          {
+            label: 'Reset password & email',
+            icon: '🔑',
+            className: '',
+            disabled: selectedRows.length === 0 || bulkProcessing,
+            tooltip: 'Reset selected LMS users to Welcome@123 and email them',
+            onClick: handlePasswordReset,
+          },
+          {
+            label: 'Delete user permanently',
+            icon: '⚠',
+            className: 'text-danger',
+            disabled: selectedRows.length === 0 || bulkProcessing,
+            tooltip: 'Permanently delete linked LMS users and all their data',
+            onClick: handlePermanentDelete,
           },
           {
             label: '',

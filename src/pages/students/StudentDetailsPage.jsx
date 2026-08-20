@@ -19,6 +19,12 @@ const StudentDetailsPage = () => {
 
   if (!student) return null
 
+  const saveStudent = async (formData) => {
+    const response = await updateStudent(id, formData)
+    setStudent(response.data.data)
+    return response
+  }
+
   const changePortalAccess = async () => {
     const nextStatus = Number(student.is_active) === 1 ? 0 : 1
     const action = nextStatus ? 'restore portal access for' : 'block portal access for'
@@ -58,9 +64,9 @@ const StudentDetailsPage = () => {
                 data={student}
                 fields={[
                   { key: 'full_name', label: 'Full Name' },
-                  { key: 'email', label: 'Email' },
+                  { key: 'email', label: 'Email', type: 'email' },
                 ]}
-                onSave={data => updateStudent(id, data)}
+                onSave={saveStudent}
               />
             ),
           },

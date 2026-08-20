@@ -30,6 +30,12 @@ const EnrollmentDetailsPage = () => {
 
   if (!student || !enrollment) return null
 
+  const saveStudent = async (formData) => {
+    const response = await updateStudent(id, formData)
+    setStudent(response.data.data)
+    return response
+  }
+
   return (
     <>
     <Breadcrumbs
@@ -63,9 +69,9 @@ const EnrollmentDetailsPage = () => {
                 data={student}
                 fields={[
                   { key: 'full_name', label: 'Full Name' },
-                  { key: 'email', label: 'Email' }
+                  { key: 'email', label: 'Email', type: 'email' }
                 ]}
-                onSave={data => updateStudent(id, data)}
+                onSave={saveStudent}
               />
             ),
           },
