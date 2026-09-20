@@ -36,6 +36,8 @@
   display: none;
 }
 
+.task-analytics-period{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem .8rem;background:#fff;border:1px solid #e5dfee;border-radius:12px}.task-analytics-period>div:first-child{display:flex;flex-wrap:wrap;gap:.35rem}.task-analytics-period button{padding:.43rem .7rem;color:#6b5b7d;background:#f6f2fa;border:1px solid #e7ddf0;border-radius:8px;font-size:.61rem;font-weight:800}.task-analytics-period button.is-active{color:#fff;background:#6941a5;border-color:#6941a5;box-shadow:0 5px 13px rgba(105,65,165,.2)}.task-custom-range{display:flex;gap:.5rem}.task-custom-range label{display:flex;align-items:center;gap:.35rem;color:#7f8999;font-size:.56rem;font-weight:750}.task-custom-range input{height:34px;padding:0 .45rem;border:1px solid #dfe4eb;border-radius:7px;font-size:.61rem}
+
 .scheduler-table td.task-col {
   transition: background-color .18s ease, box-shadow .18s ease, opacity .18s ease;
 }
@@ -86,6 +88,7 @@
 }
 
 @media (max-width: 767px) {
+  .task-analytics-period{align-items:stretch;flex-direction:column}.task-analytics-period>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.task-custom-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.task-custom-range label{align-items:stretch;flex-direction:column}.task-custom-range input{width:100%}
   .scheduler-grid-card {
     padding: .8rem;
     overflow: visible;

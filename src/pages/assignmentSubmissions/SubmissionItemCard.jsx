@@ -1,19 +1,25 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { formatToIST } from '../../utils/Intl.DateTimeFormat'
 import './submission-chat.css'
 import { SITE_URL } from '../../config/urls'
+import ImageLightbox from '../../components/ImageLightbox'
 
-const SubmissionItemCard = ({ item, currentUserId }) => {
+const SubmissionItemCard = ({ item, currentUserId, onReply }) => {
   const baseUrl = SITE_URL
   const isMine = Number(item.user_id) === Number(currentUserId)
+  const images = [item.image1, item.image2, item.image3, item.image4, item.image5].filter(Boolean).map((img) => /^https?:\/\//i.test(img) ? img : baseUrl + img)
+  const [imageIndex, setImageIndex] = useState(null)
+  const scrollToOriginal = () => { const element = document.getElementById(`submission-item-${item.reply_to_item_id}`); if (!element) return; element.scrollIntoView({ behavior: 'smooth', block: 'center' }); element.classList.add('is-reply-highlight'); window.setTimeout(() => element.classList.remove('is-reply-highlight'), 1800) }
+  const replyExcerpt = String(item.reply_descr || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
   
 
   return (
-    <div className={`submission-chat-row ${isMine ? 'is-mine' : 'is-other'}`}>
+    <div id={`submission-item-${item.item_id}`} className={`submission-chat-row ${isMine ? 'is-mine' : 'is-other'}`}>
       <div
         className={`submission-chat-bubble ${isMine ? 'is-mine' : 'is-other'}`}
       >
         <div className="submission-chat-body">
+          {item.reply_to_item_id && <button type="button" className="submission-reply-reference" onClick={scrollToOriginal}><span>Reply to {item.reply_user_name || 'message'}</span><strong>{replyExcerpt || (item.reply_image ? 'Image attachment' : 'Original message')}</strong></button>}
 
           {/* User Name */}
           
@@ -38,17 +44,16 @@ const SubmissionItemCard = ({ item, currentUserId }) => {
 
           {/* Images */}
           <div className="mt-2 d-flex gap-2 flex-wrap">
-            {[item.image1, item.image2, item.image3, item.image4, item.image5]
-              .filter(Boolean)
-              .map((img, idx) => (
-                <img
-                  key={idx}
-                  src={baseUrl + img}
-                  alt=""
-                  className="rounded border img-fluid"
-                  style={{ maxWidth: '160px' }}
-                />
-              ))}
+            {images.map((imageUrl, idx) => {
+                return <button type="button" className="submission-image-button" key={idx} onClick={() => setImageIndex(idx)} title="Open image viewer">
+                  <img
+                    src={imageUrl}
+                    alt={`Discussion attachment ${idx + 1}`}
+                    className="rounded border img-fluid"
+                    style={{ maxWidth: '160px', cursor: 'zoom-in' }}
+                  />
+                </button>
+              })}
           </div>
 
           {/* Footer: Timestamp */}
@@ -57,9 +62,11 @@ const SubmissionItemCard = ({ item, currentUserId }) => {
               {formatToIST(item.uploaded_on)}
             </small>
           </div>
+          <button type="button" className="submission-reply-action" onClick={() => onReply?.(item)}>↩ Reply</button>
 
         </div>
       </div>
+      {imageIndex !== null && <ImageLightbox images={images} initialIndex={imageIndex} onClose={() => setImageIndex(null)} />}
     </div>
   )
 }

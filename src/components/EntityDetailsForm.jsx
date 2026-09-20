@@ -1,6 +1,23 @@
 import React, { useEffect, useState } from 'react'
 import DatePicker from "react-datepicker"
 import "react-datepicker/dist/react-datepicker.css"
+import ImageUploadField from './ImageUploadField'
+
+const parseDateOnly = (value) => {
+  if (!value) return null
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!match) return null
+  const [, year, month, day] = match
+  return new Date(Number(year), Number(month) - 1, Number(day))
+}
+
+const formatDateOnly = (date) => {
+  if (!date) return ''
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 const EntityDetailsForm = ({
   fields = [],
@@ -77,7 +94,7 @@ const EntityDetailsForm = ({
 
   // 🔥 FIXED dirty check
   const isDirty = Object.keys(form).some(
-    key => String(form[key] ?? '') !== String(original[key] ?? '')
+    key => JSON.stringify(form[key] ?? '') !== JSON.stringify(original[key] ?? '')
   )
 
   return (
@@ -128,7 +145,7 @@ const EntityDetailsForm = ({
 
               // 🔥 Custom render (like ReactQuill etc.)
               f.render ? (
-                f.render(form[f.key], val => handleChange(f.key, val))
+                f.render(form[f.key], val => handleChange(f.key, val), mode)
               )
 
               // 🔥 SELECT FIX (convert to number if needed)
@@ -164,17 +181,15 @@ const EntityDetailsForm = ({
                   onChange={e => handleChange(f.key, e.target.value)}
                 />
               )
+              : f.type === 'image' ? (
+                <ImageUploadField value={form[f.key]} onChange={value => handleChange(f.key, value)} />
+              )
                // DATE
               : f.type === 'date' ? (
                 <><br></br>
                 <DatePicker
-                  selected={form[f.key] ? new Date(form[f.key]) : null}
-                  onChange={date =>
-                    handleChange(
-                      f.key,
-                      date.toISOString().split('T')[0]
-                    )
-                  }
+                  selected={parseDateOnly(form[f.key])}
+                  onChange={date => handleChange(f.key, formatDateOnly(date))}
                   dateFormat="yyyy-MM-dd"
                    className="form-control"
                 />
@@ -196,8 +211,10 @@ const EntityDetailsForm = ({
 
               // VIEW MODE
               <div className="form-control-plaintext">
-                {f.render
-                  ? f.render(form[f.key], () => {})
+                {f.type === 'image' && form[f.key] ? (
+                  <img src={form[f.key]} alt={f.label} style={{ width: 180, maxHeight: 120, objectFit: 'cover', borderRadius: 8 }} />
+                ) : f.render
+                  ? f.render(form[f.key], () => {}, mode)
                   : form[f.key] ?? '-'}
               </div>
 

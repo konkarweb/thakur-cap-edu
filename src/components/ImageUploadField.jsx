@@ -32,9 +32,11 @@ const ImageUploadField = ({ value, onChange }) => {
 
       <input
         type="file"
+        accept="image/jpeg,image/png,image/webp"
         className="form-control"
         onChange={handleFileChange}
       />
+      <small className="text-muted">JPG, PNG or WebP, maximum 5 MB.</small>
     </div>
   )
 }

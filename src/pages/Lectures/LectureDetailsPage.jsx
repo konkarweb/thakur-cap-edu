@@ -7,6 +7,8 @@ import SnapHeaderCollapse from '../../components/SnapHeaderCollapse'
 import EntityTabs from '../../components/EntityTabs'
 import EntityDetailsForm from '../../components/EntityDetailsForm'
 import ZoomAttendanceImport from '../../components/lectures/ZoomAttendanceImport'
+import { getDropdownOptions } from '../../api/settings.api'
+import { defaultLecturePlatforms } from '../../config/tradingOptions'
 
 import {
   getLectureById,
@@ -23,6 +25,14 @@ const LectureDetailsPage = () => {
   const isNew = lecture_id === 'new'
 
   const [lecture, setLecture] = useState(null)
+  const [platformOptions, setPlatformOptions] = useState(defaultLecturePlatforms)
+
+  useEffect(() => {
+    getDropdownOptions('lecture_platform').then(({ data }) => {
+      const values = data?.data?.lecture_platform
+      if (values?.length) setPlatformOptions(values)
+    }).catch(() => {})
+  }, [])
 
   useEffect(() => {
 
@@ -139,6 +149,11 @@ const LectureDetailsPage = () => {
                   {
                     key: 'video_platform',
                     label: 'Platform',
+                    type: 'select',
+                    options: [...new Set([
+                      ...platformOptions,
+                      ...(lecture.video_platform ? [lecture.video_platform] : []),
+                    ])].map(value => ({ label: value, value })),
                     col: 'col-md-6',
                   },
 

@@ -1,12 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import StudentPicker from '../../components/trackers/StudentPicker'
-import { deleteSchedulerTask, getTaskScheduler, markSchedulerTask, reorderSchedulerTasks, saveSchedulerTask } from '../../api/tracker.api'
+import { deleteSchedulerTask, getTaskScheduler, getTaskSchedulerAnalytics, markSchedulerTask, reorderSchedulerTasks, saveSchedulerTask } from '../../api/tracker.api'
+import TaskProgressAnalytics from '../../components/trackers/TaskProgressAnalytics'
 import './task-scheduler-drag.css'
 
 const currentMonth = new Date().toISOString().slice(0, 7)
 const daysInMonth = (month) => { const [year, value] = month.split('-').map(Number); return new Date(year, value, 0).getDate() }
 const dayLabel = (month, day) => new Date(`${month}-${String(day).padStart(2, '0')}T00:00:00`).toLocaleDateString('en', { weekday: 'short' })
+const localDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const periodRange = (period) => { const to = new Date(); const from = new Date(to); if (period === 'week') from.setDate(to.getDate() - 6); else if (period === 'quarter') from.setMonth(to.getMonth() - 3); else from.setMonth(to.getMonth() - 1); return { date_from: localDate(from), date_to: localDate(to) } }
 
 const TaskSchedulerPage = () => {
   const auth = JSON.parse(localStorage.getItem('auth') || '{}')
@@ -18,15 +21,52 @@ const TaskSchedulerPage = () => {
   const [showForm, setShowForm] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [analyticsPeriod, setAnalyticsPeriod] = useState('month')
+  const [analyticsRange, setAnalyticsRange] = useState(periodRange('month'))
+  const [analyticsPayload, setAnalyticsPayload] = useState({ data: [], logs: [], summary: null })
+  const [analyticsLoading, setAnalyticsLoading] = useState(false)
   const [draggedTaskId, setDraggedTaskId] = useState(null)
   const [reordering, setReordering] = useState(false)
-  const load = () => { setLoading(true); getTaskScheduler({ student_id: studentId, month }).then((response) => setPayload(response.data || {})).catch((requestError) => setError(requestError.response?.data?.error || 'Unable to load task scheduler.')).finally(() => setLoading(false)) }
+  const schedulerScrollRef = useRef(null)
+  const savedScrollLeftRef = useRef(0)
+  const load = ({ silent = false, restoreScroll = false } = {}) => {
+    if (!silent) setLoading(true)
+    getTaskScheduler({ student_id: studentId, month }).then((response) => {
+      setPayload(response.data || {})
+      if (restoreScroll) requestAnimationFrame(() => {
+        if (schedulerScrollRef.current) schedulerScrollRef.current.scrollLeft = savedScrollLeftRef.current
+      })
+    }).catch((requestError) => setError(requestError.response?.data?.error || 'Unable to load task scheduler.')).finally(() => { if (!silent) setLoading(false) })
+  }
   useEffect(load, [studentId, month])
+  useEffect(() => {
+    if (!isStudent && !studentId) { setAnalyticsPayload({ data: [], logs: [], summary: null }); return }
+    setAnalyticsLoading(true)
+    getTaskSchedulerAnalytics({ student_id: studentId, ...analyticsRange }).then((response) => setAnalyticsPayload(response.data || {})).catch((requestError) => setError(requestError.response?.data?.error || 'Unable to load progress analytics.')).finally(() => setAnalyticsLoading(false))
+  }, [studentId, analyticsRange.date_from, analyticsRange.date_to])
+  const selectAnalyticsPeriod = (period) => { setAnalyticsPeriod(period); if (period !== 'custom') setAnalyticsRange(periodRange(period)) }
   const days = useMemo(() => Array.from({ length: daysInMonth(month) }, (_, index) => index + 1), [month])
   const logs = useMemo(() => Object.fromEntries((payload.logs || []).map((log) => [`${log.task_id}-${log.log_date}`, log.status])), [payload.logs])
   const summary = payload.summary || {}
   const saveTask = async (event) => { event.preventDefault(); try { await saveSchedulerTask(form); setForm({ task_name: '', weight: 3, schedule_type: 'WEEKDAY' }); setShowForm(false); load() } catch (requestError) { setError(requestError.response?.data?.error || 'Unable to save task.') } }
-  const mark = async (task, day) => { if (!isStudent) return; const date = `${month}-${String(day).padStart(2, '0')}`; const current = logs[`${task.task_id}-${date}`]; const status = current === 'DONE' ? 'MISSED' : 'DONE'; await markSchedulerTask({ task_id: task.task_id, log_date: date, status }); load() }
+  const mark = async (task, day) => {
+    if (!isStudent) return
+    const date = `${month}-${String(day).padStart(2, '0')}`
+    const current = logs[`${task.task_id}-${date}`]
+    const status = current === 'DONE' ? 'MISSED' : 'DONE'
+    savedScrollLeftRef.current = schedulerScrollRef.current?.scrollLeft || 0
+    setPayload((existing) => ({
+      ...existing,
+      logs: [...(existing.logs || []).filter((log) => !(Number(log.task_id) === Number(task.task_id) && log.log_date === date)), { task_id: task.task_id, log_date: date, status }],
+    }))
+    try {
+      await markSchedulerTask({ task_id: task.task_id, log_date: date, status })
+      load({ silent: true, restoreScroll: true })
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || 'Unable to update task status.')
+      load({ silent: true, restoreScroll: true })
+    }
+  }
   const remove = async (taskId) => { if (!window.confirm('Remove this task from your scheduler?')) return; await deleteSchedulerTask(taskId); load() }
   const allowed = (task, day) => { const weekday = new Date(`${month}-${String(day).padStart(2, '0')}T00:00:00`).getDay(); return task.schedule_type === 'DAILY' || (task.schedule_type === 'WEEKDAY' ? weekday >= 1 && weekday <= 5 : weekday === 0 || weekday === 6) }
   const dropTask = async (targetTaskId) => {
@@ -69,9 +109,11 @@ const TaskSchedulerPage = () => {
     {!isStudent && !studentId ? <div className="tracker-empty"><strong>Select a student</strong><span>Choose a student to see their monthly scheduler, achievement summary, and task details.</span></div> : <>
       {showForm && isStudent && <form className="task-entry-panel" onSubmit={saveTask}><div className="tracker-section-title"><div><span className="tracker-eyebrow">New routine</span><h2>Add scheduler task</h2></div></div><div className="tracker-form-grid task-form-grid"><label className="span-2"><span>Task name</span><input className="form-control" required value={form.task_name} onChange={(e) => setForm({ ...form, task_name: e.target.value })} placeholder="Example: Review trading journal" /></label><label><span>Priority weight</span><select className="form-select" value={form.weight} onChange={(e) => setForm({ ...form, weight: e.target.value })}>{[1,2,3,4,5].map(weight=><option key={weight} value={weight}>{weight} — {weight===5?'Critical':weight===4?'High':weight===3?'Medium':weight===2?'Low':'Optional'}</option>)}</select></label><label><span>Schedule</span><select className="form-select" value={form.schedule_type} onChange={(e) => setForm({ ...form, schedule_type: e.target.value })}><option value="WEEKDAY">Monday–Friday</option><option value="WEEKEND">Saturday–Sunday</option><option value="DAILY">Every day</option></select></label></div><button className="btn btn-primary">Add task</button></form>}
       <section className="tracker-kpi-grid scheduler-kpis">{[['Weighted achievement',`${summary.weighted_achievement||0}%`],['Tasks completed',summary.done||0],['Tasks missed',summary.missed||0],['Days active',summary.active_days||0],['Unweighted score',`${summary.achievement||0}%`]].map(([label,value])=><article key={label}><span>{label}</span><strong>{value}</strong></article>)}</section>
+      <section className="task-analytics-period"><div><button type="button" className={analyticsPeriod === 'week' ? 'is-active' : ''} onClick={() => selectAnalyticsPeriod('week')}>Weekly</button><button type="button" className={analyticsPeriod === 'month' ? 'is-active' : ''} onClick={() => selectAnalyticsPeriod('month')}>Monthly</button><button type="button" className={analyticsPeriod === 'quarter' ? 'is-active' : ''} onClick={() => selectAnalyticsPeriod('quarter')}>Quarterly</button><button type="button" className={analyticsPeriod === 'custom' ? 'is-active' : ''} onClick={() => selectAnalyticsPeriod('custom')}>Custom</button></div>{analyticsPeriod === 'custom' && <div className="task-custom-range"><label><span>From</span><input type="date" value={analyticsRange.date_from} max={analyticsRange.date_to} onChange={(event) => setAnalyticsRange((range) => ({ ...range, date_from: event.target.value }))} /></label><label><span>To</span><input type="date" value={analyticsRange.date_to} min={analyticsRange.date_from} onChange={(event) => setAnalyticsRange((range) => ({ ...range, date_to: event.target.value }))} /></label></div>}</section>
+      {analyticsLoading ? <div className="data-table-state"><span className="spinner-border spinner-border-sm" />Loading progress analytics...</div> : analyticsPayload.summary && <TaskProgressAnalytics payload={analyticsPayload} periodLabel={`${analyticsRange.date_from} to ${analyticsRange.date_to}`} />}
       <section className="tracker-card scheduler-grid-card">
         <div className="tracker-section-title"><div><span className="tracker-eyebrow">Monthly tracker</span><h2>{new Date(`${month}-01T00:00:00`).toLocaleDateString('en', { month: 'long', year: 'numeric' })}</h2></div><span>{reordering ? 'Saving order...' : `${payload.data?.length || 0} active tasks`}</span></div>
-        {loading ? <div className="data-table-state"><span className="spinner-border spinner-border-sm" />Loading scheduler...</div> : <><div className="scheduler-table-scroll scheduler-desktop-view"><table className="scheduler-table"><thead><tr><th className="task-col">Task</th><th>Wt</th>{days.map((day) => <th key={day}><small>{dayLabel(month, day)}</small>{day}</th>)}<th>Done</th><th>Achv.</th>{isStudent && <th />}</tr></thead><tbody>
+        {loading ? <div className="data-table-state"><span className="spinner-border spinner-border-sm" />Loading scheduler...</div> : <><div ref={schedulerScrollRef} className="scheduler-table-scroll scheduler-desktop-view"><table className="scheduler-table"><thead><tr><th className="task-col">Task</th><th>Wt</th>{days.map((day) => <th key={day}><small>{dayLabel(month, day)}</small>{day}</th>)}<th>Done</th><th>Achv.</th>{isStudent && <th />}</tr></thead><tbody>
           {payload.data?.map((task) => {
             const performance = summary.task_performance?.find((item) => Number(item.task_id) === Number(task.task_id)) || {}
             return <tr key={task.task_id} className={Number(draggedTaskId) === Number(task.task_id) ? 'is-dragging' : ''} onDragOver={(event) => { if (isStudent) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); dropTask(task.task_id) }}>

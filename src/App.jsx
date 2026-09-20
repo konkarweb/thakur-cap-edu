@@ -35,12 +35,18 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import TradingLedgerPage from './pages/trackers/TradingLedgerPage'
 import TaskSchedulerPage from './pages/trackers/TaskSchedulerPage'
+import PwaInstallPrompt from './components/pwa/PwaInstallPrompt'
+import DropdownSettingsPage from './pages/settings/DropdownSettingsPage'
+import AssignmentsDashboardPage from './pages/assignments/AssignmentsDashboardPage'
+import CourseOfferingsPage from './pages/courseOfferings/CourseOfferingsPage'
+import CourseOfferingDetailsPage from './pages/courseOfferings/CourseOfferingDetailsPage'
 
 function App() {
   return (
   
     <AuthProvider>
       <BrowserRouter>
+        <PwaInstallPrompt />
         <Routes>
   <Route path="/" element={<Navigate to="/dashboard" replace />} />
   <Route
@@ -80,8 +86,17 @@ function App() {
       <Route path=":id/chapters/:chapter_id/topics/:topic_id" element={<RoleRoute roles={["ADMIN"]}><TopicDetailsPage /></RoleRoute>} />
     </Route>
     <Route path="course-templates" element={<RoleRoute roles={["ADMIN"]}><CourseTemplatesPage /></RoleRoute>} />
+    <Route path="course-offerings">
+      <Route index element={<RoleRoute roles={["ADMIN"]}><CourseOfferingsPage /></RoleRoute>} />
+      <Route path=":courseType" element={<RoleRoute roles={["ADMIN"]}><CourseOfferingDetailsPage /></RoleRoute>} />
+    </Route>
+    <Route path="assignments" element={<RoleRoute roles={["ADMIN"]}><AssignmentsDashboardPage /></RoleRoute>} />
     <Route path="trading-ledger" element={<RoleRoute roles={["ADMIN", "STUDENT"]}><TradingLedgerPage /></RoleRoute>} />
     <Route path="task-scheduler" element={<RoleRoute roles={["ADMIN", "STUDENT"]}><TaskSchedulerPage /></RoleRoute>} />
+    <Route path="settings">
+      <Route index element={<Navigate to="dropdowns" replace />} />
+      <Route path="dropdowns" element={<RoleRoute roles={["ADMIN"]}><DropdownSettingsPage /></RoleRoute>} />
+    </Route>
     
     <Route path="profile" element={<ProfileView />} />
     <Route path="profile/edit" element={<ProfileEdit />} />

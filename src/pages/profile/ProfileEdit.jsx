@@ -18,7 +18,8 @@ const ProfileEdit = () => {
     e.preventDefault()
 
     const res = await fetch(
-      "https://thakurcapital.com/edu/api/user/update_profile",
+      //"https://thakurcapital.com/edu/api/user/update_profile",
+      "https://localhost/edu/api/user/update_profile",
       {
         method: "POST",
         headers: {

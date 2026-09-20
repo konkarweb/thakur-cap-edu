@@ -130,6 +130,24 @@ params: { CourseID: CourseID },
 })
 }
 
+export const getCourseOffering = (course_type) =>
+  api.get('/data/get_course_offering', { params: { course_type } })
+
+export const getCourseOfferings = () =>
+  api.get('/data/get_course_offerings')
+
+export const updateCourseOffering = (payload) =>
+  api.post('/admin/update_course_offering', payload)
+
+export const deleteCourseOffering = (course_type) =>
+  api.post('/admin/delete_course_offering', { course_type })
+
+export const uploadCourseOfferingImage = (file) => {
+  const formData = new FormData()
+  formData.append('image', file)
+  return api.post('/admin/upload_course_offering_image', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+}
+
 
 export const updateCourse = (CourseID, payload) => {
   console.log('UPDATE COURSE', CourseID, payload)
@@ -224,8 +242,8 @@ api.get('/data/get_assgn_submsn_by_id', {
 params: { submission_id },
 })
 
-export const reviewAssignmentSubmission = (submission_id, status, comment) =>
-  api.post('/admin/review_assignment_submission', { submission_id, status, comment })
+export const reviewAssignmentSubmission = (formData) =>
+  api.post('/admin/review_assignment_submission', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
 
 export const getStudentAttendance = (enrollment_id) =>
 api.get('/data/get_lec_attends_by_student_by_course', {
@@ -363,6 +381,9 @@ export const getLectureById = (lecture_id) =>
   api.get('/data/get_lecture', {
     params: { lecture_id },
   })
+
+export const getCourseAssignmentDashboard = (course_id) =>
+  api.get('/data/get_course_assignment_dashboard', { params: { course_id } })
 
 export const importZoomAttendance = (lecture_id, lecture_duration_minutes, file) => {
   const formData = new FormData()

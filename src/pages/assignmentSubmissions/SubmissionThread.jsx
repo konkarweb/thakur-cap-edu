@@ -5,9 +5,10 @@ import AddSubmissionItem from './AddSubmissionItem'
 import { getSubmissionItems } from '../../api/students.api'
 import { getAuthUser } from '../../utils/auth'
 
-const SubmissionThread = ({ submissionId }) => {
+const SubmissionThread = ({ submissionId, showComposer = true, onReply }) => {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
+  const [replyTarget, setReplyTarget] = useState(null)
 
   const authUser = getAuthUser()
 const currentUserId = authUser?.user_id
@@ -37,14 +38,16 @@ const currentUserId = authUser?.user_id
       )}
 
       {items.map(item => (
-        <SubmissionItemCard key={item.item_id} item={item} currentUserId={currentUserId} />
+        <SubmissionItemCard key={item.item_id} item={item} currentUserId={currentUserId} onReply={(target) => { if (showComposer) { setReplyTarget(target); requestAnimationFrame(() => document.querySelector('.student-submission-composer')?.scrollIntoView({ behavior: 'smooth', block: 'center' })) } else onReply?.(target) }} />
       ))}
 
       {/* Add new comment */}
-      <AddSubmissionItem
+      {showComposer && <AddSubmissionItem
         submissionId={submissionId}
-        onSuccess={loadItems}
-      />
+        replyTo={replyTarget}
+        onCancelReply={() => setReplyTarget(null)}
+        onSuccess={async () => { setReplyTarget(null); await loadItems() }}
+      />}
     </div>
   )
 }

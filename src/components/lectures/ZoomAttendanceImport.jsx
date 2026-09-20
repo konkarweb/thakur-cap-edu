@@ -53,7 +53,7 @@ const ZoomAttendanceImport = ({ lectureId, lectureTitle }) => {
 
         <div className="zoom-import-note">
           <strong>How matching works</strong>
-          <span>Email is matched first. If no email match is found, the participant name is compared. Multiple Zoom sessions for the same participant are combined.</span>
+          <span>Email is matched first. If it is missing or does not match, a close name match is used only when confidence is high and the result is not ambiguous. Multiple Zoom sessions for the same participant are combined.</span>
         </div>
 
         {error && <div className="alert alert-danger mb-0">{error}</div>}
@@ -69,7 +69,8 @@ const ZoomAttendanceImport = ({ lectureId, lectureTitle }) => {
             <article className="is-present"><span>Present</span><strong>{summary.present}</strong></article>
             <article className="is-absent"><span>Absent</span><strong>{summary.absent}</strong></article>
             <article><span>Email matches</span><strong>{summary.matched_by_email}</strong></article>
-            <article><span>Name matches</span><strong>{summary.matched_by_name}</strong></article>
+            <article><span>Exact name matches</span><strong>{summary.matched_by_exact_name ?? summary.matched_by_name}</strong></article>
+            <article><span>Fuzzy name matches</span><strong>{summary.matched_by_fuzzy_name ?? 0}</strong></article>
             <article><span>Unmatched</span><strong>{summary.unmatched_students}</strong></article>
           </div>
 
@@ -79,7 +80,12 @@ const ZoomAttendanceImport = ({ lectureId, lectureTitle }) => {
               <tbody>{report.results?.map((result) => (
                 <tr key={result.student_id}>
                   <td><strong>{result.student_name}</strong><small>{result.student_email}</small></td>
-                  <td>{result.matched_by || 'Not matched'}</td>
+                  <td>
+                    <strong>{result.matched_by || 'Not matched'}</strong>
+                    {result.matched_participant_name && result.matched_by !== 'Email' && <small>Zoom: {result.matched_participant_name}</small>}
+                    {result.match_confidence != null && result.matched_by === 'Fuzzy name' && <small>{result.match_confidence}% confidence</small>}
+                    {result.match_warning && <small>{result.match_warning}</small>}
+                  </td>
                   <td>{result.attended_minutes} / {report.lecture_duration_minutes} min</td>
                   <td>{result.attendance_percent}%</td>
                   <td><span className={`zoom-status is-${result.status.toLowerCase()}`}>{result.status}</span></td>
