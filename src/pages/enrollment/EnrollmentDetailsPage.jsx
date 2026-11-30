@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom'
+import { hasLmsFeature } from '../../utils/lmsFeatures'
 import React,  { useEffect, useState } from 'react'
 import SnapHeader from '../../components/SnapHeader'
 import EntityTabs from '../../components/EntityTabs'
@@ -101,7 +102,10 @@ const EnrollmentDetailsPage = () => {
             render: () => <AttendanceEnrolledTab enrollment_id={enrollment.enrollment_id} />,
           },
          
-        ]}
+        ].filter(tab => {
+          const bit = { Assignments: 2, Ebooks: 8, Recordings: 4, Attendance: 4 }[tab.key]
+          return !bit || hasLmsFeature(enrollment.lms_features, bit)
+        })}
       />
     </>
   )

@@ -1,3 +1,4 @@
+import { useHideFees, setHideFees } from '../../utils/feeVisibility'
 import React, { useEffect, useState } from 'react'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import { getDropdownOptions, saveDropdownOptions } from '../../api/settings.api'
@@ -11,6 +12,7 @@ const definitions = [
 ]
 
 const DropdownSettingsPage = () => {
+  const hideFees = useHideFees()
   const [groups, setGroups] = useState({})
   const [drafts, setDrafts] = useState({})
   const [newValues, setNewValues] = useState({})
@@ -49,6 +51,14 @@ const DropdownSettingsPage = () => {
 
   return <div className="dropdown-settings-page"><Breadcrumbs items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Dropdown settings', active: true }]} />
     <header className="settings-hero"><div><span>Administration</span><h1>Dropdown configuration</h1><p>Manage reusable values displayed across student and admin forms.</p></div></header>
+    <section className="dropdown-settings-card p-3">
+      <h2>Screen sharing</h2>
+      <div className="form-check form-switch mt-2">
+        <input id="hide-fees" className="form-check-input" type="checkbox" role="switch" checked={hideFees} onChange={event => setHideFees(event.target.checked)} />
+        <label className="form-check-label" htmlFor="hide-fees">Hide fee amounts</label>
+      </div>
+      <p className="mt-2 mb-0">Hide fees on dashboards, course summaries, and registration screens in this browser.</p>
+    </section>
     {error && <div className="alert alert-danger">{error}</div>}{message && <div className="alert alert-success">{message}</div>}
     <div className="dropdown-settings-grid">{definitions.map((definition) => <section className="dropdown-settings-card" key={definition.group}><header><div><span>Managed list</span><h2>{definition.title}</h2><p>{definition.description}</p></div><b>{drafts[definition.group]?.length || 0} values</b></header>
       <div className="dropdown-value-list">{(drafts[definition.group] || []).map((value, index) => <div key={`${value}-${index}`}><span className="dropdown-order">{index + 1}</span><input value={value} onChange={(event) => setDrafts((current) => ({ ...current, [definition.group]: current[definition.group].map((item, itemIndex) => itemIndex === index ? event.target.value : item) }))} /><div><button type="button" disabled={index === 0} onClick={() => move(definition.group, index, -1)} aria-label="Move up">↑</button><button type="button" disabled={index === drafts[definition.group].length - 1} onClick={() => move(definition.group, index, 1)} aria-label="Move down">↓</button><button type="button" className="is-remove" disabled={drafts[definition.group].length === 1} onClick={() => remove(definition.group, index)} aria-label="Remove">×</button></div></div>)}</div>

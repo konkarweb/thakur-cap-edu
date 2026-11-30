@@ -1,3 +1,4 @@
+import { useHideFees } from '../../utils/feeVisibility'
 import React, { useState } from 'react'
 import { getCoursesWithNoOfRegistration, syncCourse } from '../../api/students.api'
 import Breadcrumbs from '../../components/Breadcrumbs'
@@ -17,6 +18,7 @@ import { processTableData } from '../../utils/tableProcessing'
 
 
 const CoursesPage = () => {
+  const hideFees = useHideFees()
   const navigate = useNavigate()
   const isMonitor = JSON.parse(localStorage.getItem('auth') || '{}')?.role === 'MONITOR'
 
@@ -82,7 +84,7 @@ const [freeSearch, setFreeSearch] = useState('')
     { key: 'CourseType', label: 'Course Type' },
     { key: 'CourseDate', label: 'Course Date' },
     { key: 'CourseLocation', label: 'Course Location' },
-    ...(!isMonitor ? [{ key: 'Fees', label: 'Fees' }] : []),
+    ...(!isMonitor && !hideFees ? [{ key: 'Fees', label: 'Fees' }] : []),
   ]
 
   const fetchCourses = async (appliedFilters = {}) => {

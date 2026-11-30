@@ -3,6 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 
 const pageTitle = (pathname) => {
+  if (pathname === '/dashboard/registrations') return 'All Registrations'
+  if (pathname.includes('lecture-recordings')) return 'Lecture Recordings'
+  if (pathname.includes('lecture-attendance')) return 'Lecture Attendance'
+  if (pathname.includes('ebook-progress')) return 'Ebooks'
   if (pathname.includes('trading-ledger')) return 'Trading ledger'
   if (pathname.includes('task-scheduler')) return 'Task scheduler'
   if (pathname.includes('courseswares')) return 'My learning'

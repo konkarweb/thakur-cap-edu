@@ -1,3 +1,4 @@
+import { useHideFees } from '../../../utils/feeVisibility'
 import React, { useEffect, useState } from 'react'
 import { deleteRegistration, deleteStudentsPermanently, resetRegistrationPasswords, sync_lms_student } from '../../../api/students.api'
 import { useNavigate } from 'react-router-dom'
@@ -11,6 +12,7 @@ import TableSettingsModal from '../../../components/TableSettingsModal'
 import { processTableData } from '../../../utils/tableProcessing'
 
 const CourseRegistrationsTab = ({ CourseID }) => {
+  const hideFees = useHideFees()
   const navigate = useNavigate()
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
@@ -213,7 +215,7 @@ const CourseRegistrationsTab = ({ CourseID }) => {
     { key: 'Address', label: 'Address' },
     { key: 'PaymentMode', label: 'Payment Mode' },
     { key: 'PaymentStatus', label: 'Payment Status', filterType: 'select', options: [{ label: 'Not paid', value: 'Not paid' }, { label: 'Partially Paid', value: 'Partially Paid' }, { label: 'Paid', value: 'Paid' }] },
-    { key: 'Fees', label: 'Fees' },
+    ...(!hideFees ? [{ key: 'Fees', label: 'Fees' }] : []),
     { key: 'RegisteredOn', label: 'Registered On' },
    
   ]

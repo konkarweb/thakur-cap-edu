@@ -1,3 +1,4 @@
+import { useHideFees } from '../../utils/feeVisibility'
 import { useParams, useNavigate } from 'react-router-dom'
 import React, { useEffect, useState } from 'react'
 
@@ -14,6 +15,7 @@ import {
 } from '../../api/students.api'
 
 const RegistrationDetailsPage = () => {
+  const hideFees = useHideFees()
   const { id, reg_id } = useParams()
   const navigate = useNavigate()
 
@@ -127,7 +129,7 @@ const RegistrationDetailsPage = () => {
                     ],
                   },
 
-                  { key: 'Fees', label: 'Fees', col: 'col-md-6', type: 'number' },
+                  ...(!hideFees ? [{ key: 'Fees', label: 'Fees', col: 'col-md-6', type: 'number' }] : []),
 
                   { key: 'TransactionID', label: 'Transaction ID', col: 'col-md-6' },
                   { key: 'OrderID', label: 'Order ID', col: 'col-md-6' },

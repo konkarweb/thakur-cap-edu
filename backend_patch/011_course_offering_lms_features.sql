@@ -1,0 +1,1 @@
+ALTER TABLE course_offerings ADD COLUMN lms_features TINYINT UNSIGNED NOT NULL DEFAULT 15;

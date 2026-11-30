@@ -8,10 +8,13 @@
 .app-brand-copy strong,.app-brand-copy small,.sidebar-footer strong,.sidebar-footer small { display: block; white-space: nowrap; }
 .app-brand-copy strong { font-size: .88rem; }.app-brand-copy small { color: #8fa0c0; font-size: .62rem; }
 .sidebar-section-label { margin: 1.5rem .65rem .45rem; color: #7183a5; font-size: .61rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.sidebar-navigation { display: flex; flex: 1; flex-direction: column; gap: .3rem; }
+.app-sidebar { height: 100dvh; }
+.app-brand,.sidebar-section-label,.sidebar-footer { flex-shrink: 0; }
+.sidebar-navigation { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: .3rem; overflow: hidden auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #7183a5 transparent; }
+.sidebar-navigation .sidebar-nav-item { flex-shrink: 0; }
 .sidebar-nav-item { position: relative; display: flex; align-items: center; gap: .7rem; width: 100%; padding: .68rem; color: #aebbd2; background: transparent; border: 0; border-radius: 11px; font-size: .8rem; font-weight: 650; text-align: left; white-space: nowrap; }
 .sidebar-nav-item:hover { color: #fff; background: rgba(255,255,255,.06); }.sidebar-nav-item.is-active { color: #fff; background: linear-gradient(90deg, rgba(75,109,226,.28), rgba(75,109,226,.12)); }
-.sidebar-nav-item.is-active::before { content:''; position:absolute; left:-.85rem; width:3px; height:24px; background:#6f91ff; border-radius:0 4px 4px 0; }
+.sidebar-nav-item.is-active::before { content:''; position:absolute; left:0; width:3px; height:24px; background:#6f91ff; border-radius:0 4px 4px 0; }
 .sidebar-nav-mark { display:grid; flex:0 0 32px; height:32px; place-items:center; color:#becbf0; background:rgba(255,255,255,.06); border-radius:9px; font-size:.68rem; font-weight:850; }
 .sidebar-nav-item.is-active .sidebar-nav-mark { color:#fff; background:#3157d5; }
 .sidebar-footer { display:flex; align-items:center; gap:.65rem; padding:.8rem .55rem; border-top:1px solid rgba(255,255,255,.08); }

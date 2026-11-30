@@ -355,9 +355,11 @@ export const getLecturesByCourse = (CourseID) =>
   export const getStudentDashboard = () =>
   api.get('/data/dashboard_student');
  
-export const getStudentSummary = (student_id, enrollment_id = '') =>
+export const getStudentSummary = (student_id, enrollment_id = '', signal) =>
   api.get('/data/dashboard_student', {
-    params: { student_id, enrollment_id }
+    params: { student_id, enrollment_id, summary_only: 1 },
+    timeout: 20000,
+    signal,
   });
 
 export const getStudentProgressTrend = (student_id, course_id = '', date_from = '', date_to = '') =>
@@ -365,8 +367,8 @@ export const getStudentProgressTrend = (student_id, course_id = '', date_from = 
     params: { student_id, course_id, date_from, date_to }
   });
 
-export const getCoursePerformanceSummary = (course_id) =>
-  api.get('/data/get_course_performance_summary', { params: { course_id } })
+export const getCoursePerformanceSummary = (course_id, range = {}, signal) =>
+  api.get('/data/get_course_performance_summary', { params: { course_id, ...range }, signal, timeout: 30000 })
 
 export const emailCourseProgress = (course_id, student_ids) =>
   api.post('/admin/email_course_progress', { course_id, student_ids })

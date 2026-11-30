@@ -6,11 +6,14 @@ import FilterCollapse from '../../components/FilterCollapse'
 import TableToolbar from '../../components/TableToolbar'
 import { useNavigate } from 'react-router-dom'
 import DataTable from '../../components/DataTable'
+import { useAuth } from '../../auth/AuthContext'
+import { studentToolOptions } from '../../utils/studentToolAccess'
 import { getCourseTypes,
    getCoursesByType,
   getIsActiveOptions } from '../../api/dropdown.api'
 
 const StudentsPage = () => {
+  const { user } = useAuth()
    const navigate = useNavigate()
 
   const [filters, setFilters] = useState({})
@@ -69,6 +72,8 @@ const StudentsPage = () => {
   { key: 'student_name', label: 'Name' },
   { key: 'student_email', label: 'Email' },
   { key: 'Courses', label: 'Course Enrolled' },
+  ...(user?.role === 'ADMIN' ? [{ key: 'student_tool_access', label: 'Tool access',
+    render: value => studentToolOptions.find(option => option.value === Number(value ?? 3))?.label || 'None' }] : []),
   { key: 'student_active', label: 'Portal Access', render: (value) => Number(value) === 1 ? 'Allowed' : 'Blocked' }
 ]
 
@@ -123,14 +128,14 @@ onSearch={fetchStudents}
   count={students.length}
   selectedCount={selectedRows.length}
   actions={[
-    { label: 'Block portal access', className: 'btn btn-danger btn-sm', disabled: !selectedRows.length || updatingStatus, onClick: () => changePortalAccess(false) },
-    { label: 'Restore portal access', className: 'btn btn-success btn-sm', disabled: !selectedRows.length || updatingStatus, onClick: () => changePortalAccess(true) },
-    {
+    ...(user?.role === 'ADMIN' ? [{
       label: 'Add Student',
       icon: '➕',
       className: 'btn btn-primary btn-sm',
-      onClick: () => navigate('/students/add'),
-    },
+      onClick: () => navigate('/dashboard/students/add'),
+    }] : []),
+    { label: 'Block portal access', className: 'btn btn-danger btn-sm', disabled: !selectedRows.length || updatingStatus, onClick: () => changePortalAccess(false) },
+    { label: 'Restore portal access', className: 'btn btn-success btn-sm', disabled: !selectedRows.length || updatingStatus, onClick: () => changePortalAccess(true) },
     {
       label: 'Export',
       icon: '⬇️',

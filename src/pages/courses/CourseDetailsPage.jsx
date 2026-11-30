@@ -1,3 +1,5 @@
+import { hasLmsFeature } from '../../utils/lmsFeatures'
+import { useHideFees } from '../../utils/feeVisibility'
 import { useParams, useNavigate } from 'react-router-dom'
 import React, { useEffect, useState } from 'react'
 import SnapHeader from '../../components/SnapHeader'
@@ -16,6 +18,7 @@ import { getCourseById, updateCourse, createCourse} from '../../api/students.api
 import { getCourseTypes } from '../../api/dropdown.api'
 
 const CourseDetailsPage = () => {
+  const hideFees = useHideFees()
 
   const { id } = useParams()
   const navigate = useNavigate()
@@ -153,7 +156,7 @@ const isCourseTemplate =
 
                   { key: 'Language', label: 'Language', col: 'col-md-6' },
 
-                  { key: 'Fees', label: 'Fees', type: 'number', col: 'col-md-6' },
+                  ...(!hideFees ? [{ key: 'Fees', label: 'Fees', type: 'number', col: 'col-md-6' }] : []),
 
                   { key: 'Time', label: 'Time', col: 'col-md-6' },
                  
@@ -175,13 +178,13 @@ const isCourseTemplate =
 
                   {
                     key: 'CourseStatus',
-                    label: 'Is Active',
+                    label: 'Student course access',
                     col: 'col-md-6',
                     type: 'select',
                     options: [
-                      { label: 'Yes', value: '1' },
-                      { label: 'No', value: '0' },
-                      { label: '', value: '' }
+                      { label: 'Active', value: '1' },
+                      { label: 'Completed / inactive', value: '0' },
+                      { label: 'Active (legacy default)', value: '' }
                     ]
                   }
                 ]}
@@ -222,7 +225,10 @@ const isCourseTemplate =
             render: () => <CourseStudentsTab CourseID={id} />,
           },
 
-        ].filter((tab) => !isMonitor || ['summary', 'students'].includes(tab.key))}
+        ].filter(tab => (!isMonitor || ['summary', 'students'].includes(tab.key)) &&
+          (tab.key === 'chapters' ? hasLmsFeature(course.lms_features, 1 | 2)
+            : tab.key === 'lectures' ? hasLmsFeature(course.lms_features, 4)
+            : tab.key === 'ebooks' ? hasLmsFeature(course.lms_features, 8) : true))}
       />
     </>
   )

@@ -1,3 +1,5 @@
+import { hasLmsFeature } from '../../../utils/lmsFeatures'
+import { recordingWatchTime } from '../../../utils/recordingWatchTime'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getStudentProgressTrend, getStudentSummary } from '../../../api/students.api'
@@ -24,12 +26,27 @@ const StudentSummary = ({ studentId, enrollmentId = '' }) => {
   const [dateTo, setDateTo] = useState('')
 
   useEffect(() => {
-    if (!studentId) return
+    if (!studentId) {
+      setError('Student ID is unavailable.')
+      setLoading(false)
+      return
+    }
+    const controller = new AbortController()
     setLoading(true)
-    getStudentSummary(studentId, enrollmentId)
-      .then((response) => setCourses(response?.data?.courses || []))
-      .catch((requestError) => setError(requestError.response?.data?.error || 'Unable to load student performance.'))
-      .finally(() => setLoading(false))
+    setError('')
+    getStudentSummary(studentId, enrollmentId, controller.signal)
+      .then(({ data }) => {
+        if (!Array.isArray(data?.courses)) throw new Error('Invalid student summary')
+        if (!controller.signal.aborted) setCourses(data.courses)
+      })
+      .catch((requestError) => {
+        if (controller.signal.aborted) return
+        setError(requestError.code === 'ECONNABORTED'
+          ? 'The student summary took too long to load.'
+          : requestError.response?.data?.error || 'Unable to load student performance.')
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
   }, [studentId, enrollmentId])
 
   useEffect(() => {
@@ -45,16 +62,19 @@ const StudentSummary = ({ studentId, enrollmentId = '' }) => {
   if (!courses.length) return <div className="dashboard-empty"><strong>No enrolled courses</strong><span>Performance will appear after course enrollment.</span></div>
 
   const averageProgress = Math.round(sum(courses, 'overall_progress') / courses.length)
-  const averageAttendance = Math.round(sum(courses, 'attendance_percent') / courses.length)
-  const averageEbookProgress = Math.round(sum(courses, 'ebook_progress_percent') / courses.length)
-  const averageEbookExpected = Math.round(sum(courses, 'ebook_expected_percent') / courses.length)
+  const lectureCourses = courses.filter(course => hasLmsFeature(course.lms_features, 4))
+  const ebookCourses = courses.filter(course => hasLmsFeature(course.lms_features, 8))
+  const assignmentCourses = courses.filter(course => hasLmsFeature(course.lms_features, 2))
+  const average = (items, key) => items.length ? Math.round(sum(items, key) / items.length) : 0
   const overview = [
     [enrollmentId ? 'Enrollment' : 'Enrolled courses', enrollmentId ? `#${enrollmentId}` : courses.length, 'C'],
     ['Overall progress', `${averageProgress}%`, '%'],
-    ['Attendance', `${averageAttendance}%`, 'L'],
-    ['Recordings watched', `${sum(courses, 'completed_lectures')}/${sum(courses, 'uploaded_recordings')}`, 'R'],
-    ['Ebook progress', `${averageEbookProgress}% / ${averageEbookExpected}% expected`, 'B'],
-    ['Assignments / submitted / checked', `${sum(courses, 'total_assignments')}/${sum(courses, 'submitted_assignments')}/${sum(courses, 'reviewed_assignments')}`, 'A'],
+    ...(lectureCourses.length ? [
+      ['Attendance', `${average(lectureCourses, 'attendance_percent')}%`, 'L'],
+      ['Recordings watched', `${sum(lectureCourses, 'completed_lectures')}/${sum(lectureCourses, 'uploaded_recordings')}`, 'R'],
+    ] : []),
+    ...(ebookCourses.length ? [['Ebook progress', `${average(ebookCourses, 'ebook_progress_percent')}% / ${average(ebookCourses, 'ebook_expected_percent')}% expected`, 'B']] : []),
+    ...(assignmentCourses.length ? [['Assignments / submitted / checked', `${sum(assignmentCourses, 'total_assignments')}/${sum(assignmentCourses, 'submitted_assignments')}/${sum(assignmentCourses, 'reviewed_assignments')}`, 'A']] : []),
   ]
   const trendPoints = trendMode === 'overall' ? trendData.daily : trendData[trendMode] || []
 
@@ -107,13 +127,13 @@ const StudentSummary = ({ studentId, enrollmentId = '' }) => {
             </header>
 
             <div className="admin-progress-grid">
-              <ProgressMetric label="Recording learning" value={`${course.completed_lectures}/${course.uploaded_recordings}`} percent={course.recording_progress_percent} detail={`${course.started_recordings} started · ${course.total_lectures} lectures planned`} />
-              <ProgressMetric label="Lecture attendance" value={`${course.attended_lectures}/${course.lectures_done}`} percent={course.attendance_percent} detail={`${course.attendance_percent}% of lectures held till today`} tone="success" />
-              <ProgressMetric label="Ebook learning" value={`${course.completed_ebooks}/${course.total_ebooks}`} percent={course.ebook_progress_percent} detail={`${course.ebook_progress_percent}% read · ${course.ebook_expected_percent || 0}% expected today · ${course.ebook_schedule_score || 0}% schedule score`} tone="purple" />
-              <ProgressMetric label="Assignments / submitted / checked" value={`${course.total_assignments}/${course.submitted_assignments}/${course.reviewed_assignments || 0}`} percent={course.total_assignments ? (course.submitted_assignments / course.total_assignments) * 100 : 0} detail={`${course.pending_assignments} not submitted`} tone="warning" />
+              {hasLmsFeature(course.lms_features, 4) && <ProgressMetric label="Recording learning" value={`${course.completed_lectures}/${course.uploaded_recordings}`} percent={course.recording_progress_percent} detail={`${course.started_recordings} started · ${recordingWatchTime(course.rec_watch_seconds)}`} />}
+              {hasLmsFeature(course.lms_features, 4) && <ProgressMetric label="Lecture attendance" value={`${course.attended_lectures}/${course.lectures_done}`} percent={course.attendance_percent} detail={`${course.attendance_percent}% of lectures held till today`} tone="success" />}
+              {hasLmsFeature(course.lms_features, 8) && <ProgressMetric label="Ebook learning" value={`${course.completed_ebooks}/${course.total_ebooks}`} percent={course.ebook_progress_percent} detail={`${course.ebook_progress_percent}% read · ${course.ebook_expected_percent || 0}% expected today · ${course.ebook_schedule_score || 0}% schedule score`} tone="purple" />}
+              {hasLmsFeature(course.lms_features, 2) && <ProgressMetric label="Assignments / submitted / checked" value={`${course.total_assignments}/${course.submitted_assignments}/${course.reviewed_assignments || 0}`} percent={course.total_assignments ? (course.submitted_assignments / course.total_assignments) * 100 : 0} detail={`${course.pending_assignments} not submitted`} tone="warning" />}
             </div>
 
-            {Array.isArray(course.ebook_details) && course.ebook_details.length > 0 && (
+            {hasLmsFeature(course.lms_features, 8) && Array.isArray(course.ebook_details) && course.ebook_details.length > 0 && (
               <section className="admin-ebook-breakdown">
                 <div className="admin-ebook-breakdown-heading">
                   <div><span className="dashboard-kicker">Ebook detail</span><strong>Individual ebook progress</strong></div>
@@ -134,7 +154,7 @@ const StudentSummary = ({ studentId, enrollmentId = '' }) => {
             )}
 
             <footer>
-              <span>{course.total_chapters} chapters · {course.total_topics} topics</span>
+              {hasLmsFeature(course.lms_features, 1) && <span>{course.total_chapters} chapters · {course.total_topics} topics</span>}
               <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => navigate(`/dashboard/students/${studentId}/enrollment/${course.enrollment_id}`)}>View enrollment details</button>
             </footer>
           </article>

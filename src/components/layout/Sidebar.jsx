@@ -1,5 +1,6 @@
 import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { canUseStudentTool, TASK_SCHEDULER, TRADING_LEDGER } from '../../utils/studentToolAccess'
 
 const Sidebar = ({ collapsed, mobileOpen, closeMobile }) => {
   const navigate = useNavigate()
@@ -10,11 +11,15 @@ const Sidebar = ({ collapsed, mobileOpen, closeMobile }) => {
   const menuItems = [
     { label: 'Dashboard', mark: 'D', path: '/dashboard', roles: ['ADMIN', 'MONITOR', 'STUDENT'], exact: true },
     { label: 'My learning', mark: 'L', path: '/dashboard/courseswares', roles: ['STUDENT'] },
-    { label: 'Trading ledger', mark: '₹', path: '/dashboard/trading-ledger', roles: ['ADMIN', 'STUDENT'] },
-    { label: 'Task scheduler', mark: '✓', path: '/dashboard/task-scheduler', roles: ['ADMIN', 'STUDENT'] },
+    { label: 'Trading ledger', mark: '₹', path: '/dashboard/trading-ledger', roles: ['ADMIN', 'STUDENT'], tool: TRADING_LEDGER },
+    { label: 'Task scheduler', mark: '✓', path: '/dashboard/task-scheduler', roles: ['ADMIN', 'STUDENT'], tool: TASK_SCHEDULER },
     { label: 'Courses', mark: 'C', path: '/dashboard/courses', roles: ['ADMIN', 'MONITOR'] },
     { label: 'Course Offerings', mark: 'O', path: '/dashboard/course-offerings', roles: ['ADMIN'] },
+    { label: 'All Registrations', mark: 'R', path: '/dashboard/registrations', roles: ['ADMIN'] },
     { label: 'Assignments', mark: 'A', path: '/dashboard/assignments', roles: ['ADMIN'] },
+    { label: 'Lecture Recordings', mark: 'R', path: '/dashboard/lecture-recordings', roles: ['ADMIN'] },
+    { label: 'Ebooks', mark: 'E', path: '/dashboard/ebook-progress', roles: ['ADMIN'] },
+    { label: 'Lecture Attendance', mark: 'L', path: '/dashboard/lecture-attendance', roles: ['ADMIN'] },
     { label: 'Templates', mark: 'T', path: '/dashboard/course-templates', roles: ['ADMIN'] },
     { label: 'Students', mark: 'S', path: '/dashboard/students', roles: ['ADMIN', 'MONITOR'] },
     { label: 'Monitors', mark: 'M', path: '/dashboard/monitors', roles: ['ADMIN'] },
@@ -30,7 +35,7 @@ const Sidebar = ({ collapsed, mobileOpen, closeMobile }) => {
 
       {!collapsed && <div className="sidebar-section-label">Workspace</div>}
       <nav className="sidebar-navigation">
-        {menuItems.filter((item) => item.roles.includes(role)).map((item) => {
+        {menuItems.filter(item => item.roles.includes(role) && (!item.tool || canUseStudentTool(user, item.tool))).map((item) => {
           const active = item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path)
           return (
             <button

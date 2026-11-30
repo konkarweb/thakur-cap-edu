@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { getMonitorPerformanceSummary } from '../../api/students.api'
 import DataTable from '../DataTable'
 
-const labels = { overall: 'Overall progress', attendance: 'Lecture attendance', assignments: 'Assignments', ebooks: 'Ebook learning' }
+const labels = { overall: 'Overall progress', attendance: 'Lecture attendance', recording: 'Lecture recordings', assignments: 'Assignments', ebooks: 'Ebook learning' }
 
 const MonitorPerformanceSummary = ({ monitorId }) => {
   const navigate = useNavigate()

@@ -1,4 +1,6 @@
 import { useParams } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthContext'
+import { studentToolOptions } from '../../utils/studentToolAccess'
 import React,  { useEffect, useState } from 'react'
 import SnapHeader from '../../components/SnapHeader'
 import EntityTabs from '../../components/EntityTabs'
@@ -10,6 +12,7 @@ import StudentSummary from '../../pages/students/tabs/StudentSummary'
 import { getStudentById, updateStudent, updateStudentStatus } from '../../api/students.api'
 
 const StudentDetailsPage = () => {
+  const { user } = useAuth()
   const { id } = useParams()
   const [student, setStudent] = useState(null)
 
@@ -65,6 +68,10 @@ const StudentDetailsPage = () => {
                 fields={[
                   { key: 'full_name', label: 'Full Name' },
                   { key: 'email', label: 'Email', type: 'email' },
+                  ...(user?.role === 'ADMIN' ? [{
+                    key: 'student_tool_access', label: 'Tool access', type: 'select', col: 'col-md-6',
+                    options: [{ label: 'Neither tool', value: 0 }, ...studentToolOptions],
+                  }] : []),
                 ]}
                 onSave={saveStudent}
               />
@@ -78,7 +85,7 @@ const StudentDetailsPage = () => {
           {
             key: 'summary',
             label: 'Summary',
-            render: () => <StudentSummary studentId={student.user_id} />,
+            render: () => <StudentSummary studentId={id} />,
           }
         ]}
       />

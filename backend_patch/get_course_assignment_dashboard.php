@@ -30,6 +30,8 @@ $assignmentStmt->execute([$courseId]);
 $assignments = $assignmentStmt->fetchAll(PDO::FETCH_ASSOC);
 
 $studentStmt = $db->prepare("SELECT s.submission_id,s.assignment_id,s.student_id,s.status,s.submitted_on,s.last_updated,
+ (SELECT COUNT(*) FROM assignment_submission_items i
+  WHERE i.submission_id=s.submission_id AND i.user_id=s.student_id) AS submitted_answer_count,
  u.full_name student_name,u.email student_email,e.enrollment_id,e.is_active enrollment_active
  FROM assignment_submissions s
  JOIN assignments a ON a.assignment_id=s.assignment_id
@@ -52,4 +54,3 @@ foreach ($assignments as &$assignment) {
 $summary['submission_rate']=$summary['expected_submissions'] ? round($summary['submitted']/$summary['expected_submissions']*100,1) : 0;
 $summary['check_rate']=$summary['submitted'] ? round($summary['checked']/$summary['submitted']*100,1) : 0;
 jsonResponse(['course'=>$course,'summary'=>$summary,'data'=>$assignments], 200);
-?>

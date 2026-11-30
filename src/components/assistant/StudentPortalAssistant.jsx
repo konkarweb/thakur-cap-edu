@@ -1,3 +1,4 @@
+import { recordingWatchTime } from '../../utils/recordingWatchTime'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getStudentDashboard } from '../../api/students.api'
@@ -140,7 +141,7 @@ const StudentPortalAssistant = () => {
         const lectures = await loadAll('lectures', getLecturesWithAttendance)
         const recordings = lectures.filter((item) => item.video_id && Number(item.rec_is_completed) !== 1).sort((a, b) => Number(b.rec_watched_percent) - Number(a.rec_watched_percent))
         setIntent('recordings')
-        addBot(recordings.length ? `You have ${recordings.length} recording${recordings.length === 1 ? '' : 's'} left. I placed partially watched recordings first so you can resume quickly.` : 'You have completed all currently uploaded recordings.', { title: 'Recording queue', actions: recordings.slice(0, 7).map((item) => ({ label: item.lecture_title, detail: `${courseTitle(item._course)} · ${percent(item.rec_watched_percent)} watched`, onClick: () => openPath(`/dashboard/lecture-recording/${item.attendance_id}`) })) }); return
+        addBot(recordings.length ? `You have ${recordings.length} recording${recordings.length === 1 ? '' : 's'} left. I placed partially watched recordings first so you can resume quickly.` : 'You have completed all currently uploaded recordings.', { title: 'Recording queue', actions: recordings.slice(0, 7).map((item) => ({ label: item.lecture_title, detail: `${courseTitle(item._course)} · ${percent(item.rec_watched_percent)} watched · ${recordingWatchTime(item.rec_watch_seconds)}`, onClick: () => openPath(`/dashboard/lecture-recording/${item.attendance_id}`) })) }); return
       }
 
       if (contains(question, ['attendance', 'attended', 'present', 'missed', 'absent'])) {

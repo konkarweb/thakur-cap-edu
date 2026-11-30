@@ -7,6 +7,7 @@ import TopicCard from '../../components/courseware/TopicCard'
 import AssignmentCard from '../../components/courseware/AssignmentCard'
 import EbookSection from '../../components/courseware/Ebook'
 import LiveClassSection from '../../components/courseware/LiveClassSection'
+import { hasLmsFeature } from '../../utils/lmsFeatures'
 import {
   getEnrolledCoursesByStudent,
   getChaptersByCourse,
@@ -22,7 +23,7 @@ const CoursewarePage = () => {
   const auth = JSON.parse(localStorage.getItem('auth'))
   const [searchParams] = useSearchParams()
   const userId = auth?.user_id
-  const [activeTab, setActiveTab] = useState('chapters')
+  const [requestedTab, setActiveTab] = useState('chapters')
   const [courses, setCourses] = useState([])
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [chapters, setChapters] = useState([])
@@ -38,6 +39,16 @@ const CoursewarePage = () => {
   const [error, setError] = useState('')
 
   const enrollmentId = selectedCourse?.enrollmentId
+  const flags = selectedCourse?.features
+  const written = hasLmsFeature(flags, 1)
+  const assignments = hasLmsFeature(flags, 2)
+  const tabOptions = [
+    ...(written || assignments ? [['chapters', written ? 'Study materials' : 'Assignments',
+      written && assignments ? 'Chapters, topics and assignments' : written ? 'Chapters and topics' : 'Course assignments']] : []),
+    ...(hasLmsFeature(flags, 4) ? [['live', 'Classes & recordings', 'Upcoming and recorded lectures']] : []),
+    ...(hasLmsFeature(flags, 8) ? [['ebooks', 'Ebook library', 'Digital course resources']] : []),
+  ]
+  const activeTab = tabOptions.some(([key]) => key === requestedTab) ? requestedTab : tabOptions[0]?.[0]
 
   useEffect(() => {
     if (!userId) {
@@ -55,6 +66,7 @@ const CoursewarePage = () => {
           title: course.CourseTitle,
           type: course.CourseType,
           date: course.CourseDate,
+          features: course.lms_features,
         }))
         setCourses(enrolledCourses)
         const requestedEnrollment = searchParams.get('enrollment')
@@ -67,7 +79,7 @@ const CoursewarePage = () => {
   }, [userId, searchParams])
 
   useEffect(() => {
-    if (!selectedCourse?.id) return
+    if (!selectedCourse?.id || !written) return
     setContentLoading(true)
     setChapters([])
     setSelectedChapter(null)
@@ -89,10 +101,11 @@ const CoursewarePage = () => {
       })
       .catch((requestError) => setError(requestError.response?.data?.error || 'Unable to load course chapters.'))
       .finally(() => setContentLoading(false))
-  }, [selectedCourse])
+  }, [selectedCourse, written])
 
   useEffect(() => {
-    if (!enrollmentId) return
+    setAllAssignments([])
+    if (!enrollmentId || !assignments) return
     getAssignmentsByStudentByCourse(enrollmentId)
       .then((response) => {
         setAllAssignments(toArray(response.data?.data)
@@ -110,10 +123,10 @@ const CoursewarePage = () => {
         if (requestError.response?.status !== 404) setError(requestError.response?.data?.error || 'Unable to load assignments.')
         setAllAssignments([])
       })
-  }, [enrollmentId])
+  }, [enrollmentId, assignments])
 
   useEffect(() => {
-    if (!selectedChapter?.id) return
+    if (!selectedChapter?.id || !written) return
     setTopics([])
     getChapterContentById(selectedChapter.id)
       .then((response) => {
@@ -128,7 +141,7 @@ const CoursewarePage = () => {
           })))
       })
       .catch((requestError) => setError(requestError.response?.data?.error || 'Unable to load chapter topics.'))
-  }, [selectedChapter])
+  }, [selectedChapter, written])
 
   useEffect(() => {
     if (!enrollmentId || activeTab !== 'ebooks') return
@@ -165,6 +178,7 @@ const CoursewarePage = () => {
         tag: lecture.tag,
         videoId: lecture.video_id,
         progress: Number(lecture.rec_watched_percent) || 0,
+        rec_watch_seconds: lecture.rec_watch_seconds,
         completed: Number(lecture.rec_is_completed) === 1,
       }))))
       .catch(() => setLiveLectures([]))
@@ -188,7 +202,7 @@ const CoursewarePage = () => {
       {error && <div className="alert alert-warning alert-dismissible fade show"><span>{error}</span><button type="button" className="btn-close" onClick={() => setError('')} /></div>}
 
       {!selectedCourse ? (
-        <div className="lms-empty-state"><strong>No enrolled course found</strong><span>Your courses will appear here after enrollment.</span></div>
+        <div className="lms-empty-state"><strong>No active courses</strong><span>Your active courses will appear here.</span></div>
       ) : (
         <>
           <section className="lms-course-summary">
@@ -204,18 +218,14 @@ const CoursewarePage = () => {
               </div>
             </div>
             <div className="lms-summary-stats">
-              <span><strong>{chapters.length}</strong> Chapters</span>
-              <span><strong>{allAssignments.length}</strong> Assignments</span>
-              <span><strong>{submittedAssignments}/{allAssignments.length}</strong> Completed</span>
+              {written && <span><strong>{chapters.length}</strong> Chapters</span>}
+              {assignments && <><span><strong>{allAssignments.length}</strong> Assignments</span>
+              <span><strong>{submittedAssignments}/{allAssignments.length}</strong> Completed</span></>}
             </div>
           </section>
 
           <nav className="lms-primary-tabs" aria-label="Course sections">
-            {[
-              ['chapters', 'Study materials', 'Chapters, topics and assignments'],
-              ['live', 'Classes & recordings', 'Upcoming and recorded lectures'],
-              ['ebooks', 'Ebook library', 'Digital course resources'],
-            ].map(([key, label, description]) => (
+            {tabOptions.map(([key, label, description]) => (
               <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} onClick={() => setActiveTab(key)}>
                 <strong>{label}</strong><span>{description}</span>
               </button>
@@ -223,7 +233,13 @@ const CoursewarePage = () => {
           </nav>
 
           <main className="lms-course-content">
-            {activeTab === 'chapters' && (
+            {!activeTab && <div className="lms-empty-state">No learning modules are enabled for this course.</div>}
+            {activeTab === 'chapters' && !written && <section className="lms-content-section">
+              <h3>Course assignments</h3>
+              {allAssignments.length ? allAssignments.map(assignment => <AssignmentCard key={assignment.id} assignment={assignment} />)
+                : <div className="lms-inline-empty">No assignments available.</div>}
+            </section>}
+            {activeTab === 'chapters' && written && (
               contentLoading ? <div className="lms-empty-state"><span className="spinner-border" />Loading curriculum...</div> :
               !chapters.length ? <div className="lms-empty-state"><strong>No study material available yet</strong><span>Your instructor is preparing this course.</span></div> :
               <div className="lms-study-layout">
@@ -240,10 +256,10 @@ const CoursewarePage = () => {
                     {topics.length ? topics.map((topic, index) => <TopicCard key={topic.id} topic={topic} index={index} />) : <div className="lms-inline-empty">No topics have been published for this chapter.</div>}
                   </section>
 
-                  <section className="lms-content-section">
+                  {assignments && <section className="lms-content-section">
                     <div className="lms-section-heading"><div><span className="lms-eyebrow">Practise</span><h3>Chapter assignments</h3></div><span>{chapterAssignments.length} task{chapterAssignments.length === 1 ? '' : 's'}</span></div>
                     {chapterAssignments.length ? chapterAssignments.map((assignment) => <AssignmentCard key={assignment.id} assignment={assignment} />) : <div className="lms-inline-empty">No assignments are linked to this chapter.</div>}
-                  </section>
+                  </section>}
                 </div>
               </div>
             )}

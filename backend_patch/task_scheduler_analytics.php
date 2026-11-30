@@ -6,6 +6,9 @@ require_once API_ROOT . "/config/database.php";
 
 $user = authenticate();
 allowRole($user, ["ADMIN", "STUDENT"]);
+require_once API_ROOT . '/utils/StudentToolAccess.php';
+requireStudentTool($user, STUDENT_TASK_SCHEDULER);
+
 $db = Database::connect();
 
 function analyticsStudentId($user, $requested) {

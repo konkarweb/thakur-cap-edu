@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import React, { useEffect, useState } from 'react'
+import { hasLmsFeature } from '../../utils/lmsFeatures'
 
 import Breadcrumbs from '../../components/Breadcrumbs'
 import SnapHeader from '../../components/SnapHeader'
@@ -10,6 +11,7 @@ import CourseAssignmentsTab from './tabs/CourseAssignmentsTab'
 
 import {
   getChapterById,
+  getCourseById,
   updateChapter,
   createChapter,
 } from '../../api/students.api'
@@ -23,6 +25,15 @@ const ChapterDetailsPage = () => {
   const isNew = chapter_id === 'new'
 
   const [chapter, setChapter] = useState(null)
+  const [features, setFeatures] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    getCourseById(id).then(({ data }) => {
+      if (active) setFeatures(data.data?.lms_features)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [id])
 
   useEffect(() => {
     if (!isNew) {
@@ -146,7 +157,8 @@ const ChapterDetailsPage = () => {
                 />
             ),
           }
-        ]}
+        ].filter(tab => tab.key === 'topics' ? hasLmsFeature(features, 1)
+          : tab.key === 'assignments' ? hasLmsFeature(features, 2) : true)}
       />
     </>
   )

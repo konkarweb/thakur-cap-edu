@@ -4,6 +4,8 @@ import { AuthProvider } from './auth/AuthContext'
 import PrivateRoute from './auth/PrivateRoute'
 import PublicRoute from './auth/PublicRoute'
 import RoleRoute from './auth/RoleRoute'
+import CreateStudentPage from './pages/students/CreateStudentPage'
+import { TASK_SCHEDULER, TRADING_LEDGER } from './utils/studentToolAccess'
 import DashboardLayout from './components/layout/DashboardLayout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
@@ -19,9 +21,11 @@ import AttendanceDetailsPage from './pages/attendance/AttendanceDetailsPage'
 import CoursewarePage from './pages/courseware/CoursewarePage'
 import EbookPlayer from './pages/ebookplayer/EbookPlayer'
 import LectureRecording from './pages/LectureRecording/LectureRecording'
+import RecordingsDashboard from './pages/LectureRecording/RecordingsDashboard'
 import CoursesPage from './pages/courses/CoursesPage'
 import CourseDetailsPage from './pages/courses/CourseDetailsPage'
 import RegistrationDetailsPage from './pages/Registrations/RegistrationDetailsPage'
+import AllRegistrationsPage from './pages/Registrations/AllRegistrationsPage'
 import ChapterDetailsPage from './pages/Chapters/ChapterDetailsPage'
 import MonitorsPage from './pages/monitors/MonitorsPage'
 import MonitorDetailsPage from './pages/monitors/MonitorDetailsPage'
@@ -64,6 +68,7 @@ function App() {
     <Route index element={<Dashboard />} />
     <Route path="students">
       <Route index element={<RoleRoute roles={["ADMIN", "MONITOR"]}><StudentsPage /></RoleRoute>} /> 
+      <Route path="add" element={<RoleRoute roles={["ADMIN"]}><CreateStudentPage /></RoleRoute>} />
       <Route path=":id" element={<RoleRoute roles={["ADMIN", "MONITOR"]}><StudentDetailsPage /></RoleRoute>} />
       <Route path=":id/enrollment/:enrl_id" element={<RoleRoute roles={["ADMIN", "MONITOR"]}><EnrollmentDetailsPage /></RoleRoute>} />
     </Route>
@@ -91,8 +96,14 @@ function App() {
       <Route path=":courseType" element={<RoleRoute roles={["ADMIN"]}><CourseOfferingDetailsPage /></RoleRoute>} />
     </Route>
     <Route path="assignments" element={<RoleRoute roles={["ADMIN"]}><AssignmentsDashboardPage /></RoleRoute>} />
-    <Route path="trading-ledger" element={<RoleRoute roles={["ADMIN", "STUDENT"]}><TradingLedgerPage /></RoleRoute>} />
-    <Route path="task-scheduler" element={<RoleRoute roles={["ADMIN", "STUDENT"]}><TaskSchedulerPage /></RoleRoute>} />
+    <Route path="registrations" element={<RoleRoute roles={["ADMIN"]}><AllRegistrationsPage /></RoleRoute>} />
+    <Route path="lecture-recordings" element={<RoleRoute roles={["ADMIN"]}><RecordingsDashboard /></RoleRoute>} />
+    <Route path="ebook-progress" element={<RoleRoute roles={["ADMIN"]}><RecordingsDashboard key="ebooks" mode="ebooks" /></RoleRoute>} />
+    <Route path="lecture-attendance" element={<RoleRoute roles={["ADMIN"]}><RecordingsDashboard key="attendance" mode="attendance" /></RoleRoute>} />
+    <Route path="ebook-progress" element={<RoleRoute roles={["ADMIN"]}><RecordingsDashboard key="ebooks" mode="ebooks" /></RoleRoute>} />
+    <Route path="lecture-attendance" element={<RoleRoute roles={["ADMIN"]}><RecordingsDashboard key="attendance" mode="attendance" /></RoleRoute>} />
+    <Route path="trading-ledger" element={<RoleRoute roles={["ADMIN", "STUDENT"]} requiredTool={TRADING_LEDGER}><TradingLedgerPage /></RoleRoute>} />
+    <Route path="task-scheduler" element={<RoleRoute roles={["ADMIN", "STUDENT"]} requiredTool={TASK_SCHEDULER}><TaskSchedulerPage /></RoleRoute>} />
     <Route path="settings">
       <Route index element={<Navigate to="dropdowns" replace />} />
       <Route path="dropdowns" element={<RoleRoute roles={["ADMIN"]}><DropdownSettingsPage /></RoleRoute>} />

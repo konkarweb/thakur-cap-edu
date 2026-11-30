@@ -1,3 +1,4 @@
+import { useHideFees } from '../utils/feeVisibility'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getAdminDashboard } from '../api/students.api'
@@ -9,6 +10,7 @@ const labels = {
 }
 
 export default function AdminDashboard() {
+  const hideFees = useHideFees()
   const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [courseType, setCourseType] = useState('')
@@ -42,14 +44,14 @@ export default function AdminDashboard() {
 
       <section className="dashboard-filter-bar">
         <div><span className="dashboard-kicker">Dashboard scope</span><strong>Filter performance</strong></div>
-        <label><span>Course type</span><select className="form-select" value={courseType} onChange={(event) => { setCourseType(event.target.value); setCourseId(''); load(event.target.value, '') }}><option value="">All types</option>{data.course_types.map((item) => <option key={item.CourseTypeID} value={item.CourseType}>{item.CourseType}</option>)}</select></label>
+        <label><span>Course type</span><select className="form-select" value={courseType} onChange={(event) => { setCourseType(event.target.value); setCourseId(''); load(event.target.value, '') }}><option value="">All types</option>{data.course_types.map((item) => <option key={item.CourseType} value={item.CourseType}>{item.CourseType}</option>)}</select></label>
         <label><span>Course</span><select className="form-select" value={courseId} onChange={(event) => { setCourseId(event.target.value); load(courseType, event.target.value) }}><option value="">All courses</option>{data.courses.map((item) => <option key={item.CourseID} value={item.CourseID}>{item.CourseTitle}</option>)}</select></label>
         {loading && <span className="spinner-border spinner-border-sm" />}
       </section>
 
       <section className="dashboard-metric-grid">
         <article className="dashboard-metric-card"><span className="dashboard-metric-mark">A</span><div><span>Assignments / submitted / checked</span><strong>{summary.total_assignments || 0}/{summary.submitted_assignments || 0}/{summary.reviewed_assignments || 0}</strong></div></article>
-        {Object.entries(summary).filter(([key]) => !assignmentKeys.has(key)).map(([key, value]) => {
+        {Object.entries(summary).filter(([key]) => !assignmentKeys.has(key) && (!hideFees || key !== 'total_fees')).map(([key, value]) => {
           const [label, mark] = labels[key] || [key.replaceAll('_', ' '), '•']
           return <article className="dashboard-metric-card" key={key}><span className="dashboard-metric-mark">{mark}</span><div><span>{label}</span><strong>{displayMetric(key, value)}</strong></div></article>
         })}

@@ -1,3 +1,4 @@
+import { recordingWatchTime } from '../../utils/recordingWatchTime'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -101,7 +102,7 @@ const LiveClassSection = ({ lectures = [], loading = false }) => {
                   <p>{isUpcoming ? 'Join the scheduled class and learn with your instructor.' : 'Review this class and continue from where you stopped.'}</p>
                   {hasRecording && (
                     <>
-                      <div className="lms-progress-label"><span>Recording progress</span><strong>{Math.round(progress)}%</strong></div>
+                      <div className="lms-progress-label"><span>{recordingWatchTime(lecture.rec_watch_seconds)}</span><strong>{Math.round(progress)}%</strong></div>
                       <div className="lms-progress-track"><span style={{ width: `${progress}%` }} /></div>
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/dashboard/lecture-recording/${lecture.attendance_id}`, { state: { lecture } })}>
                         {progress > 0 ? 'Continue recording' : 'Watch recording'}

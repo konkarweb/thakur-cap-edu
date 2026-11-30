@@ -3,9 +3,19 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import EntityDetailsForm from '../../components/EntityDetailsForm'
 import CourseSectionsEditor from '../../components/CourseSectionsEditor'
+import { LMS_ALL, hasLmsFeature, lmsFeatures } from '../../utils/lmsFeatures'
 import { getCourseOffering, updateCourseOffering, uploadCourseOfferingImage } from '../../api/students.api'
 
 const fields = [
+  { key: 'lms_features', label: 'LMS features', col: 'col-md-12', render: (value, onChange, mode) => (
+    <fieldset disabled={mode !== 'edit'} className="d-flex gap-3 flex-wrap">
+      {lmsFeatures.map(({ bit, label }) => <label key={bit} className="d-flex align-items-center gap-2">
+        <input type="checkbox" checked={hasLmsFeature(value, bit)}
+          onChange={event => onChange(event.target.checked ? Number(value) | bit : Number(value) & ~bit)} />
+        {label}
+      </label>)}
+    </fieldset>
+  ) },
   { key: 'course_type', label: 'Course Type', col: 'col-md-6' },
   { key: 'type_description', label: 'Course Type Description', col: 'col-md-6' },
   { key: 'title', label: 'Public Course Title', col: 'col-md-6' },
@@ -25,6 +35,7 @@ const normalize = (data = {}, fallbackType = '') => ({
   title: data.title || '', subtitle: data.subtitle || '', menu_subtitle: data.menu_subtitle || '', overview: data.overview || '',
   highlights_text: (data.highlights || []).join('\n'),
   sections: data.sections || [],
+  lms_features: Number(data.lms_features ?? LMS_ALL),
   image_url: data.image_url || '', is_active: Number(data.is_active ?? 1), show_on_home: Number(data.show_on_home ?? 1),
 })
 
@@ -59,7 +70,9 @@ const CourseOfferingDetailsPage = () => {
       subtitle: data.subtitle, menu_subtitle: data.menu_subtitle, overview: data.overview,
       highlights: String(data.highlights_text || '').split(/\r?\n/).map(item => item.trim()).filter(Boolean),
       sections, image_url: imageUrl, is_active: Number(data.is_active), show_on_home: Number(data.show_on_home),
+      lms_features: data.lms_features,
     })
+    setOffering(normalize({ ...data, sections, image_url: imageUrl, highlights: String(data.highlights_text || '').split(/\r?\n/).filter(Boolean) }))
     navigate(`/dashboard/course-offerings/${encodeURIComponent(type)}`, { replace: true })
     return true
   }

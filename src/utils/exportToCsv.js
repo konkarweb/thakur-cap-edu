@@ -10,7 +10,6 @@ export const exportToCsv = (
   }
 
   const headers = columns.map(col => col.key)
-console.log('Exporting to CSV:', { headers, data, fileName })
 
   const rows = data.map(row =>
     columns.map(col => {
@@ -21,11 +20,14 @@ console.log('Exporting to CSV:', { headers, data, fileName })
         return ''
       }
 
-      return `"${String(value).replace(/"/g, '""')}"`
+      const text = String(value)
+      const safeText = /^[\s\uFEFF]*[=+\-@]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)
+        ? `'${text}`
+        : text
+      return `"${safeText.replace(/"/g, '""')}"`
     })
   )
 
-  console.log('Exporting to CSV:', { headers, rows, fileName })
   const csvContent = [
     headers.join(','),
     ...rows.map(r => r.join(','))
