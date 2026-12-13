@@ -1,0 +1,44 @@
+.lms-usage-card { --usage-padding: clamp(.75rem, 2vw, 1.45rem); display: grid; gap: 1rem; min-width: 0; padding: var(--usage-padding); background: #fff; border: 1px solid #e4eaf3; border-radius: 1rem; box-shadow: 0 8px 26px #132d4c0b; }
+.lms-usage-overview { margin-block: clamp(1.5rem, 3vw, 2.25rem) 1rem; }
+.lms-usage-heading, .lms-usage-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; justify-content: space-between; }
+.lms-usage-filters { justify-content: flex-start; }
+.lms-usage-heading h2, .lms-usage-heading h3 { margin: 0 0 .25rem; font-size: 1rem; color: #24364f; }
+.lms-usage-heading p { margin: 0; color: #53637c; font-size: .85rem; }
+.lms-usage-metrics { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.lms-usage-metrics > div { display: grid; gap: .25rem; padding: .9rem; border: 1px solid #e3ebf5; border-inline-start: .2rem solid #338b92; border-radius: .65rem; background: #f6f9fd; }
+.lms-usage-metrics span { color: #53637c; font-size: .8rem; }
+.lms-usage-metrics strong { color: #203653; font-size: clamp(1.2rem, 2vw, 1.65rem); font-variant-numeric: tabular-nums; }
+.lms-usage-card table th, .lms-usage-card table td { overflow-wrap: anywhere; }
+.lms-usage-hero {
+  align-items: center;
+  margin: calc(-1 * var(--usage-padding)) calc(-1 * var(--usage-padding)) .15rem;
+  padding: 1.05rem var(--usage-padding);
+  border-radius: .95rem .95rem 0 0;
+  background: linear-gradient(120deg, #182f50, #1d5668);
+}
+.lms-usage-kicker { color: #b9e1e7; font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.lms-usage-hero h2 { margin-top: .25rem; color: #fff; font-size: 1.3rem; }
+.lms-usage-hero p { color: #e2eef5; }
+.lms-usage-ranking-heading { margin-top: .35rem; align-items: center; }
+.lms-usage-periods { display: flex; flex-wrap: wrap; gap: .2rem; padding: .2rem; border-radius: .6rem; background: #edf3f9; }
+.lms-usage-periods button { padding: .4rem .6rem; border: 0; border-radius: .42rem; background: transparent; color: #34465e; font-size: .78rem; font-weight: 600; }
+.lms-usage-periods button[aria-pressed="true"] { background: #fff; color: #184f69; box-shadow: 0 1px 4px #132d4c22; }
+.lms-usage-table { min-width: 0; border: 1px solid #e4eaf3; border-radius: .65rem; overflow: auto; }
+.lms-usage-table table { table-layout: fixed; font-size: .85rem; }
+.lms-usage-table .table :is(th, td) { padding: .55rem .65rem; color: #253951; }
+.lms-usage-table .table thead th { background: #f1f5fa; color: #42566f; }
+.lms-usage-overview .lms-usage-table thead th:first-child { width: 3.5rem; }
+.lms-usage-overview .lms-usage-table thead th:last-child { width: 34%; }
+.lms-usage-table tbody tr:last-child > * { border-bottom: 0; }
+.lms-usage-rank { display: inline-grid; place-items: center; min-width: 1.6rem; min-height: 1.6rem; border-radius: .4rem; background: #eef2f8; color: #42566f; font-weight: 700; }
+.lms-usage-rank[data-leading="true"] { background: #e0f2ef; color: #196057; }
+.lms-usage-role { display: block; color: #53637c; font-size: .74rem; font-weight: 400; }
+.lms-usage-duration { display: grid; gap: .28rem; font-variant-numeric: tabular-nums; }
+.lms-usage-bar { height: .32rem; max-width: 12rem; border-radius: 999px; background: #e6edf7; overflow: hidden; }
+.lms-usage-bar i { display: block; height: 100%; border-radius: inherit; background: #338b92; }
+.lms-usage-state { margin: 0; padding: .8rem; border-radius: .6rem; background: #f1f5fa; color: #42566f; }
+.lms-usage-error { background: #fff1f2; color: #912737; }
+@media (max-width: 480px) {
+  .lms-usage-table .table :is(th, td) { padding: .45rem .35rem; }
+  .lms-usage-overview .lms-usage-table thead th:first-child { width: 2.7rem; }
+}

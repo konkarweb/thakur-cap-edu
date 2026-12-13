@@ -10,6 +10,7 @@ import SnapHeaderCollapse from '../../components/SnapHeaderCollapse'
 import StudentCoursesTab from '../../pages/students/tabs/StudentCoursesTab'
 import StudentSummary from '../../pages/students/tabs/StudentSummary'
 import { getStudentById, updateStudent, updateStudentStatus } from '../../api/students.api'
+import { StudentLmsUsage } from '../../components/usage/LmsUsageReports'
 
 const StudentDetailsPage = () => {
   const { user } = useAuth()
@@ -86,7 +87,8 @@ const StudentDetailsPage = () => {
             key: 'summary',
             label: 'Summary',
             render: () => <StudentSummary studentId={id} />,
-          }
+          },
+          ...(user?.role === 'ADMIN' ? [{ key: 'usage', label: 'LMS Usage', render: () => <StudentLmsUsage key={id} studentId={id} /> }] : []),
         ]}
       />
     </>

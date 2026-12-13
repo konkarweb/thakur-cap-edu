@@ -1,11 +1,16 @@
-import React, { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import StudentPortalAssistant from '../assistant/StudentPortalAssistant'
+import useLmsUsageTracking from '../../utils/useLmsUsageTracking'
+import { reportLmsNavigation } from '../../utils/lmsUsageActivity'
 
 const DashboardLayout = () => {
   const auth = JSON.parse(localStorage.getItem('auth') || '{}')
+  useLmsUsageTracking(auth.email || auth.user_id)
+  const { pathname } = useLocation()
+  useEffect(() => { reportLmsNavigation() }, [pathname])
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 

@@ -2,6 +2,7 @@ import { useHideFees } from '../utils/feeVisibility'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getAdminDashboard } from '../api/students.api'
+import { AdminLmsUsage } from '../components/usage/LmsUsageReports'
 
 const labels = {
   total_students: ['Students', 'S'], total_courses: ['Courses', 'C'], total_enrollments: ['Enrollments', 'E'],
@@ -56,6 +57,7 @@ export default function AdminDashboard() {
           return <article className="dashboard-metric-card" key={key}><span className="dashboard-metric-mark">{mark}</span><div><span>{label}</span><strong>{displayMetric(key, value)}</strong></div></article>
         })}
       </section>
+      <AdminLmsUsage />
     </div>
   )
 }

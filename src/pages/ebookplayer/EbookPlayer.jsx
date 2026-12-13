@@ -3,6 +3,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import YouTube from 'react-youtube'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import { getEbookPlayerData, updateEbookProgress } from '../../api/courseware.api'
+import { reportLmsPlayback } from '../../utils/lmsUsageActivity'
 
 const youtubeVideoId = (value = '') => {
   const input = String(value).trim()
@@ -54,29 +55,44 @@ const EbookPlayer = () => {
 
     if (!player || !isPlaying) return
 
-    progressInterval.current = setInterval(() => {
-
-      const current = player.getCurrentTime()
-      const duration = player.getDuration()
-
-      if (!duration) return
-
-      const percent = ((current / duration) * 100).toFixed(2)
-
-      updateEbookProgress({
-        progress_id: ProgressId,
-        last_watched_second: Math.floor(current),
-        watched_percent: percent >= 95 ? 100 :percent,
-        is_completed: percent >= 95 ? 1 : 0
-      })
-
-    }, 5000) // every 5 sec
+    let previous = null
+    let cancelled = false
+    let sampling = false
+    progressInterval.current = setInterval(async () => {
+      if (sampling) return
+      sampling = true
+      try {
+        const [current, duration, rate] = await Promise.all([
+          player.getCurrentTime(), player.getDuration(), player.getPlaybackRate(),
+        ])
+        if (cancelled || !duration || !Number.isFinite(current)) return
+        const now = performance.now()
+        if (previous) {
+          const elapsed = (now - previous.now) / 1000
+          const advance = current - previous.current
+          if (elapsed <= 8 && advance > 0 && advance <= elapsed * (rate || 1) + .5) reportLmsPlayback()
+        }
+        previous = { current, now }
+        const percent = current / duration * 100
+        await updateEbookProgress({
+          progress_id: ProgressId,
+          last_watched_second: Math.floor(current),
+          watched_percent: percent >= 95 ? 100 : Number(percent.toFixed(2)),
+          is_completed: percent >= 95 ? 1 : 0
+        })
+      } catch {
+        previous = null
+      } finally {
+        sampling = false
+      }
+    }, 5000)
 
     return () => {
+      cancelled = true
       clearInterval(progressInterval.current)
     }
 
-  }, [player, isPlaying])
+  }, [player, isPlaying, ProgressId])
 
   /* ===============================
      YouTube Events
@@ -98,7 +114,7 @@ const EbookPlayer = () => {
       setIsPlaying(true)
     } 
     // 2 = Paused, 0 = Ended
-    else if (event.data === 2 || event.data === 0) {
+    else {
       setIsPlaying(false)
       clearInterval(progressInterval.current)
     }

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import YouTube from 'react-youtube'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import { recordingWatchTime } from '../../utils/recordingWatchTime'
+import { reportLmsPlayback } from '../../utils/lmsUsageActivity'
 import { getRecLecturePlayerData, updateRecLectureProgress } from '../../api/courseware.api'
 
 const LectureRecording = () => {
@@ -83,6 +84,7 @@ const LectureRecording = () => {
         const advance = position - previous.position
         if (elapsed <= 2.5 && advance > 0 && advance <= elapsed * Math.min(rate || 1, 2) + 0.15) {
           state.samples.push([previous.position, position, Math.min(elapsed, advance / (rate || 1))])
+          reportLmsPlayback()
         }
         if (state.samples.length >= 5) void flush()
       } catch {
