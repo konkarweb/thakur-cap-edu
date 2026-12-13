@@ -1,0 +1,101 @@
+.trade-history { --trade-sticky-inset: var(--app-content-padding, 0px); min-width: 0; max-width: 100%; isolation: isolate; }
+.trade-history-toolbar, .trade-history-tools {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
+}
+.trade-history-toolbar {
+  position: sticky; top: calc(-1 * var(--trade-sticky-inset)); z-index: 130;
+  justify-content: space-between; padding: .55rem 0 .75rem;
+  background: #fff; border-bottom: 1px solid #e8edf4;
+}
+.trade-history-toolbar h2 { margin: 0; font-size: 1rem; color: #20344e; }
+.trade-history-toolbar h2 span { color: #596c85; font-weight: 500; }
+.trade-history-menu { position: relative; }
+.trade-history-menu summary { list-style: none; }
+.trade-history-menu summary::-webkit-details-marker { display: none; }
+.trade-columns-trigger { min-width: 2rem; }
+.trade-history-menu-items {
+  position: absolute; z-index: 5; inset-inline-end: 0; top: calc(100% + .35rem);
+  min-width: 10.5rem; padding: .3rem; border: 1px solid #e3eaf3; border-radius: .6rem;
+  background: #fff; box-shadow: 0 8px 24px #16284924;
+}
+.trade-history-menu-items button {
+  display: block; width: 100%; padding: .45rem .55rem; text-align: start;
+  border: 0; border-radius: .3rem; background: transparent; color: #24364f; font-size: .85rem;
+}
+.trade-history-menu-items button:is(:hover, :focus-visible):not(:disabled) { background: #edf3fa; }
+.trade-history-menu-items button:disabled { opacity: .55; }
+.trade-dialog {
+  width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0;
+  overflow: auto; border: 1px solid #dfe8f4; border-radius: 1rem; background: #fff;
+  color: #24364f; box-shadow: 0 24px 64px #12243d40;
+}
+.trade-dialog::backdrop { background: #10203988; }
+.trade-dialog-header, .trade-dialog-body, .trade-dialog-footer { padding: 1rem; }
+.trade-dialog-header { display: flex; justify-content: space-between; gap: .75rem; background: #f3f7fc; border-bottom: 1px solid #e3eaf3; }
+.trade-dialog-header h3 { margin: 0; font-size: 1.05rem; }
+.trade-dialog-header p { margin: .25rem 0 0; font-size: .8rem; color: #526078; }
+.trade-dialog-header .btn-close { flex-shrink: 0; }
+.trade-dialog-footer { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px solid #e3eaf3; }
+.trade-columns-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
+.trade-columns-options label { padding: .45rem; border: 1px solid #e3eaf3; border-radius: .4rem; }
+.trade-history-grid { margin-top: 1rem; container-type: inline-size; }
+.trade-history-grid .data-table {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  table-layout: fixed;
+}
+.trade-history-grid .data-table :is(th, td) {
+  padding: .65rem .6rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.trade-history-grid .data-table thead th {
+  top: calc(var(--trade-history-toolbar-height, 3.25rem) - var(--trade-sticky-inset));
+  z-index: 1;
+  background: #edf3fa;
+  color: #34465e;
+}
+.trade-history-grid .data-table .trade-history-main td { border-bottom: 0; }
+.trade-history-main small { display: block; margin-top: .2rem; color: #5b697d; }
+.trade-history-grid .data-table .trade-history-detail td {
+  padding: .45rem .6rem;
+  background: #f7f9fc;
+  color: #526078;
+  font-size: .75rem;
+}
+.trade-history-detail span { display: inline-block; margin-right: 1rem; }
+.trade-history-actions > div { display: flex; flex-wrap: wrap; gap: .25rem; }
+.trade-history-label { display: none; }
+
+@media (max-width: 767px) {
+  .trade-history { --trade-sticky-inset: 1rem; }
+}
+
+@container (max-width: 720px) {
+  .trade-history-grid .data-table,
+  .trade-history-grid .data-table tbody { display: block; }
+  .trade-history-grid .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .trade-history-grid .trade-history-main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    border: 1px solid #e1e8f1;
+    border-bottom: 0;
+    border-radius: .7rem .7rem 0 0;
+  }
+  .trade-history-grid .trade-history-main td { display: block; min-width: 0; }
+  .trade-history-label { display: block; margin-bottom: .18rem; color: #526078; font-size: .72rem; font-weight: 600; }
+  .trade-history-detail { display: block; margin-bottom: .75rem; }
+  .trade-history-grid .data-table .trade-history-detail td {
+    display: block;
+    border: 1px solid #e1e8f1;
+    border-radius: 0 0 .7rem .7rem;
+  }
+}

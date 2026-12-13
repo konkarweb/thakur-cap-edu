@@ -1,0 +1,6 @@
+ALTER TABLE student_trades
+    ADD COLUMN IF NOT EXISTS actual_exit DECIMAL(18,6) NULL,
+    ADD COLUMN IF NOT EXISTS gross_pnl DECIMAL(18,2) NULL,
+    ADD COLUMN IF NOT EXISTS transaction_charges DECIMAL(18,2) NULL,
+    ADD COLUMN IF NOT EXISTS trade_direction VARCHAR(4) NULL,
+    ADD COLUMN IF NOT EXISTS charge_segment VARCHAR(16) NULL;

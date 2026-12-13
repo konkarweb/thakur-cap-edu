@@ -1,10 +1,11 @@
 export const exportToCsv = (
   data = [],
   columns = [],
-  fileName = 'Export'
+  fileName = 'Export',
+  { allowEmpty = false } = {}
 ) => {
 
-  if (!data.length) {
+  if (!data.length && !allowEmpty) {
     alert('No data available')
     return
   }

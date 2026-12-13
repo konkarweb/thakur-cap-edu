@@ -1,0 +1,38 @@
+.trade-axis-label { fill: #526177; font-size: 12px; font-variant-numeric: tabular-nums; }
+.trade-chart-dates { display: flex; justify-content: space-between; gap: 1rem; padding: 0 1rem .5rem; color: #526177; font-size: .75rem; }
+.trade-signed-track { position: relative; width: 30px; height: 130px; background: #f2f5f9; border-radius: 5px; }
+.trade-signed-track::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid #8795a8; }
+.trade-signed-track i { position: absolute; inset-inline: 3px; border-radius: 3px; }
+.trade-signed-track .is-positive { bottom: 50%; background: #19865e; }
+.trade-signed-track .is-negative { top: 50%; background: #c94e59; }
+.trade-breakdown-scroll { max-height: 24rem; overflow: auto; margin-top: .75rem; }
+.trade-breakdown-scroll table { min-width: 32rem; font-size: .82rem; }
+.trade-breakdown-scroll thead { position: sticky; top: 0; background: white; }
+.trade-breakdown-bar { width: 6rem; height: 4px; border-radius: 8px; overflow: hidden; background: #ecf0f5; }
+.trade-breakdown-bar i { display: block; height: 100%; }
+
+.trade-insights { padding: 0; overflow: hidden; min-width: 0; }
+.trade-insights-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1rem; padding: 1.15rem 1.3rem; color: #fff;
+  background: linear-gradient(115deg, #162849, #225574 70%, #17675f);
+}
+.trade-insights-header h2 { margin: .2rem 0; font-size: clamp(1.1rem, 2vw, 1.35rem); }
+.trade-insights-header p { margin: 0; font-size: .82rem; color: #e0edf7; }
+.trade-insights-count { padding: .3rem .65rem; border: 1px solid #ffffff5c; border-radius: 999px; font-size: .75rem; white-space: nowrap; }
+.trade-insights-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .65rem; list-style: none; margin: 0; padding: .85rem;
+}
+.trade-insights-grid > li { min-width: 0; overflow-wrap: anywhere; padding: .8rem; border: 1px solid #e4ebf4; border-radius: .75rem; background: #f8fafd; }
+.trade-insights-grid h3 { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin: 0 0 .35rem; font-size: .8rem; color: #45566f; }
+.trade-insights-grid h3::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: #297b83; }
+.trade-insights-grid > li > strong { display: block; color: #192e4d; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.trade-insights-grid p { margin: .25rem 0 0; font-size: .78rem; color: #526078; }
+.trade-insights-grid small { color: #526078; font-size: .72rem; }
+.trade-insights-grid progress { display: block; margin-top: .6rem; width: 100%; height: .5rem; accent-color: #297b83; }
+.trade-insights-mindset { grid-column: 1 / -1; }
+.trade-insights-ratings { display: flex; flex-wrap: wrap; gap: .45rem; }
+.trade-insights-ratings > div { display: flex; gap: .4rem; align-items: baseline; padding: .3rem .55rem; border: 1px solid #e4ebf4; border-radius: .5rem; background: #fff; font-size: .8rem; }
+.trade-insights-grid .trade-insights-prompt { margin-top: .65rem; padding: .45rem .6rem; background: #eaf3f8; border-radius: .35rem; }
+.trade-insights-empty { margin: 0; padding: 1rem 1.3rem; }

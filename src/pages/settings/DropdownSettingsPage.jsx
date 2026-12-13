@@ -2,10 +2,11 @@ import { useHideFees, setHideFees } from '../../utils/feeVisibility'
 import React, { useEffect, useState } from 'react'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import { getDropdownOptions, saveDropdownOptions } from '../../api/settings.api'
-import { defaultLecturePlatforms, defaultTradingEmotions, defaultTradingFeelings } from '../../config/tradingOptions'
+import { defaultLecturePlatforms, defaultTradingEmotions, defaultTradingFeelings, defaultTradingSetups } from '../../config/tradingOptions'
 import './dropdown-settings.css'
 
 const definitions = [
+  { group: 'trading_setup', title: 'Trading setups', description: 'Suggestions shown when recording a trade.', fallback: defaultTradingSetups },
   { group: 'trading_feeling', title: 'Trading feelings', description: 'How the student generally feels while recording a trade.', fallback: defaultTradingFeelings },
   { group: 'trading_emotion', title: 'Trading emotions', description: 'Primary emotion experienced during trade execution.', fallback: defaultTradingEmotions },
   { group: 'lecture_platform', title: 'Lecture platforms', description: 'Platforms available while creating or updating a lecture.', fallback: defaultLecturePlatforms },

@@ -67,7 +67,7 @@ const StudentPortalAssistant = () => {
           { label: 'Study priorities', detail: 'Pending and behind-schedule work', onClick: () => answer('What should I do next?') },
           { label: 'Classes & attendance', detail: 'Upcoming, attended and missed', onClick: () => answer('Upcoming class') },
           { label: 'Habit performance', detail: 'Monthly completion and weak habits', onClick: () => answer('Habit summary') },
-          { label: 'Trading insights', detail: 'P&L, win rate, discipline and mindset', onClick: () => answer('Trading insights') },
+          { label: 'Trading insights', detail: 'Gross P&L, win rate, discipline and mindset', onClick: () => answer('Trading insights') },
         ] }); return
       }
 
@@ -166,7 +166,7 @@ const StudentPortalAssistant = () => {
         const bestScript = array(payload.scripts).sort((a, b) => Number(b.pnl) - Number(a.pnl))[0]
         const ruleRate = summary.total_trades ? Math.round(Number(summary.rules_followed || 0) / Number(summary.total_trades) * 100) : 0
         setIntent('trading')
-        addBot(trades.length ? `You recorded ${summary.total_trades} trades with a ${percent(summary.win_rate)} win rate and ${money(summary.total_pnl)} total P&L.${bestScript ? ` Your strongest script by P&L is ${bestScript.script} (${money(bestScript.pnl)}).` : ''} Rules were followed in ${ruleRate}% of trades.` : 'Your trading ledger has no entries yet. Recording each trade will unlock performance and mindset insights.', { title: 'Trading performance insight', metrics: [{ label: 'P&L', value: money(summary.total_pnl) }, { label: 'Win rate', value: percent(summary.win_rate) }, { label: 'Best trade', value: money(summary.best_trade) }, { label: 'Rule discipline', value: `${ruleRate}%` }, { label: 'Calm score', value: `${Number(summary.average_calm || 0).toFixed(1)}/10` }], actions: [{ label: trades.length ? 'Open trading ledger' : 'Record first trade', detail: 'Review entries, setups and mindset', onClick: () => openPath('/dashboard/trading-ledger') }], prompts: ['Habit summary', 'My progress'] }); return
+        addBot(trades.length ? `You recorded ${summary.total_trades} trades with a ${percent(summary.win_rate)} win rate and ${money(summary.total_pnl)} total Gross P&L.${bestScript ? ` Your strongest script by Gross P&L is ${bestScript.script} (${money(bestScript.pnl)}).` : ''} Rules were followed in ${ruleRate}% of trades.` : 'Your trading ledger has no entries yet. Recording each trade will unlock performance and mindset insights.', { title: 'Trading performance insight', metrics: [{ label: 'Gross P&L', value: money(summary.total_pnl) }, { label: 'Win rate', value: percent(summary.win_rate) }, { label: 'Best trade', value: money(summary.best_trade) }, { label: 'Rule discipline', value: `${ruleRate}%` }, { label: 'Calm score', value: `${Number(summary.average_calm || 0).toFixed(1)}/10` }], actions: [{ label: trades.length ? 'Open trading ledger' : 'Record first trade', detail: 'Review entries, setups and mindset', onClick: () => openPath('/dashboard/trading-ledger') }], prompts: ['Habit summary', 'My progress'] }); return
       }
 
       if (contains(question, ['course', 'courseware', 'learning', 'study material', 'chapter', 'topic'])) {

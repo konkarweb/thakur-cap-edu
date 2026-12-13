@@ -1,6 +1,6 @@
 .app-shell { display: flex; height: 100vh; overflow: hidden; background: #f4f6fa; color: #172033; }
 .app-main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-.app-content { min-width: 0; flex: 1; overflow: auto; padding: 1.4rem; }
+.app-content { --app-content-padding: 1.4rem; min-width: 0; flex: 1; overflow: auto; padding: var(--app-content-padding); }
 .app-sidebar { position: relative; z-index: 1000; display: flex; flex: 0 0 244px; flex-direction: column; width: 244px; height: 100vh; padding: 0.85rem; color: #dfe6f5; background: linear-gradient(180deg, #111b32, #182746); transition: 180ms ease; }
 .app-sidebar.is-collapsed { flex-basis: 76px; width: 76px; }
 .app-brand { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem; color: #fff; text-align: left; background: transparent; border: 0; }
